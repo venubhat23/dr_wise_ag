@@ -26,20 +26,31 @@ module BulkDeletable
   end
 
   # DELETE /admin/<resource>/bulk_destroy
+  # The modal sends this as JSON (shows a loader, then reloads the page); a plain
+  # form post still gets the old redirect.
   def bulk_destroy
-    return redirect_to(bulk_delete_index_path, alert: 'You do not have permission to delete.') unless bulk_delete_allowed?
+    return bulk_destroy_finish(false, 'You do not have permission to delete.', :forbidden) unless bulk_delete_allowed?
 
     svc = BulkDeleteService.new(bulk_delete_kind, bulk_delete_ids)
     count = svc.execute!
     Rails.logger.info "[BulkDelete] #{current_user&.email} deleted #{svc.label} ids=#{svc.ids.inspect}"
-    redirect_to bulk_delete_index_path,
-                notice: "#{count} #{svc.label.downcase}(s) and their dependent records were deleted."
+    bulk_destroy_finish(true, "#{count} #{svc.label.downcase}(s) and their dependent records were deleted.", :ok, count: count)
   rescue StandardError => e
     Rails.logger.error "[BulkDelete] failed: #{e.class} #{e.message}\n#{Array(e.backtrace).first(5).join("\n")}"
-    redirect_to bulk_delete_index_path, alert: "Bulk delete failed — nothing was deleted: #{e.message}"
+    bulk_destroy_finish(false, "Bulk delete failed — nothing was deleted: #{e.message}", :unprocessable_entity)
   end
 
   private
+
+  def bulk_destroy_finish(ok, message, status, extra = {})
+    respond_to do |format|
+      format.json do
+        flash[:notice] = message if ok # shown on the page after the JS reload
+        render json: { ok: ok, message: message }.merge(extra), status: status
+      end
+      format.any { redirect_to bulk_delete_index_path, (ok ? :notice : :alert) => message }
+    end
+  end
 
   def bulk_delete_ids
     Array(params[:ids]).map(&:to_i).select(&:positive?).uniq.first(MAX_BULK)
