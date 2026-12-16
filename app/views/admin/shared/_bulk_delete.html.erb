@@ -85,7 +85,11 @@
     document.getElementById('bulkDeleteIds').innerHTML =
       ids.map(id => `<input type="hidden" name="ids[]" value="${esc(id)}">`).join('');
     body.innerHTML = '<div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Checking dependent records…</div>';
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('bulkDeleteModal')).show();
+    // The partial sits inside the page card; a parent stacking context there put the
+    // modal under the fixed header/backdrop. Move it to <body> so it layers correctly.
+    const modalEl = document.getElementById('bulkDeleteModal');
+    if (modalEl.parentElement !== document.body) document.body.appendChild(modalEl);
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
 
     try {
       const res = await fetch(bar.dataset.previewUrl, {

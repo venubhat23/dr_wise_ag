@@ -62,6 +62,14 @@ window.FormEnhancements = (function() {
           return;
         }
 
+        // Never reformat a field that declares its own format: "+91 98765 43210" breaks
+        // pattern="[6-9][0-9]{9}" / maxlength="10", and the browser then silently blocks
+        // the whole form submit (e.g. affiliate Nominee Mobile was never saved).
+        const maxLen = e.target.maxLength;
+        if (e.target.hasAttribute('pattern') || (maxLen > 0 && maxLen < 15)) {
+          return;
+        }
+
         let value = e.target.value.trim();
         const digitsOnly = value.replace(/\D/g, '');
 
