@@ -21,7 +21,7 @@ class Admin::BannerDocumentsController < ApplicationController
               file_size: @banner_document.file_size_mb,
               document_url: @banner_document.document_url,
               download_url: @banner_document.download_url,
-              created_at: @banner_document.created_at.strftime('%B %d, %Y')
+              created_at: @banner_document.created_at.strftime('%d %B %Y')
             }
           }
         else

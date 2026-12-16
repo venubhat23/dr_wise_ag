@@ -95,14 +95,14 @@
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted">Account Created</label>
             <div>
-              <%= @current_user.created_at.strftime('%B %d, %Y at %I:%M %p') %>
+              <%= @current_user.created_at.strftime('%d %B %Y at %I:%M %p') %>
               <small class="text-muted d-block">(<%= time_ago_in_words(@current_user.created_at) %> ago)</small>
             </div>
           </div>
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted">Last Updated</label>
             <div>
-              <%= @current_user.updated_at.strftime('%B %d, %Y at %I:%M %p') %>
+              <%= @current_user.updated_at.strftime('%d %B %Y at %I:%M %p') %>
               <small class="text-muted d-block">(<%= time_ago_in_words(@current_user.updated_at) %> ago)</small>
             </div>
           </div>

@@ -124,7 +124,7 @@
 
       <div class="col-md-4 mb-3">
         <label class="form-label">Policy Booking Date</label>
-        <input type="text" class="form-control" value="<%= @motor_insurance.policy_booking_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @motor_insurance.policy_booking_date&.strftime('%d %B %Y') %>" readonly>
       </div>
 
       <div class="col-md-4 mb-3">
@@ -141,24 +141,24 @@
 
       <div class="col-md-4 mb-3">
         <label class="form-label">Policy Start Date</label>
-        <input type="text" class="form-control" value="<%= @motor_insurance.policy_start_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @motor_insurance.policy_start_date&.strftime('%d %B %Y') %>" readonly>
       </div>
 
       <div class="col-md-4 mb-3">
         <label class="form-label">Policy End Date</label>
-        <input type="text" class="form-control" value="<%= @motor_insurance.policy_end_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @motor_insurance.policy_end_date&.strftime('%d %B %Y') %>" readonly>
       </div>
     </div>
 
     <div class="row">
       <div class="col-md-6 mb-3">
         <label class="form-label">Installment Autopay Start Date</label>
-        <input type="text" class="form-control" value="<%= @motor_insurance.installment_autopay_start_date&.strftime('%B %d, %Y') if @motor_insurance.installment_autopay_start_date %>" readonly>
+        <input type="text" class="form-control" value="<%= @motor_insurance.installment_autopay_start_date&.strftime('%d %B %Y') if @motor_insurance.installment_autopay_start_date %>" readonly>
       </div>
 
       <div class="col-md-6 mb-3">
         <label class="form-label">Installment Autopay End Date</label>
-        <input type="text" class="form-control" value="<%= @motor_insurance.installment_autopay_end_date&.strftime('%B %d, %Y') if @motor_insurance.installment_autopay_end_date %>" readonly>
+        <input type="text" class="form-control" value="<%= @motor_insurance.installment_autopay_end_date&.strftime('%d %B %Y') if @motor_insurance.installment_autopay_end_date %>" readonly>
       </div>
     </div>
     </div>
@@ -527,12 +527,12 @@
     <div class="row">
       <div class="col-md-6 mb-3">
         <label class="form-label">Created At</label>
-        <input type="text" class="form-control" value="<%= @motor_insurance.created_at&.strftime('%B %d, %Y at %I:%M %p') %>" readonly>
+        <input type="text" class="form-control" value="<%= @motor_insurance.created_at&.strftime('%d %B %Y at %I:%M %p') %>" readonly>
       </div>
 
       <div class="col-md-6 mb-3">
         <label class="form-label">Last Updated At</label>
-        <input type="text" class="form-control" value="<%= @motor_insurance.updated_at&.strftime('%B %d, %Y at %I:%M %p') %>" readonly>
+        <input type="text" class="form-control" value="<%= @motor_insurance.updated_at&.strftime('%d %B %Y at %I:%M %p') %>" readonly>
       </div>
     </div>
     </div>

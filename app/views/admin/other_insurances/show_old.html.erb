@@ -88,13 +88,13 @@
 
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted">Policy Start Date</label>
-            <h6><%= @other_insurance.policy_start_date.strftime("%B %d, %Y") if @other_insurance.policy_start_date %></h6>
+            <h6><%= @other_insurance.policy_start_date.strftime("%d %B %Y") if @other_insurance.policy_start_date %></h6>
           </div>
 
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted">Policy End Date</label>
             <h6 class="<%= 'text-danger' if @other_insurance.policy_end_date && @other_insurance.policy_end_date < 30.days.from_now %>">
-              <%= @other_insurance.policy_end_date.strftime("%B %d, %Y") if @other_insurance.policy_end_date %>
+              <%= @other_insurance.policy_end_date.strftime("%d %B %Y") if @other_insurance.policy_end_date %>
               <% if @other_insurance.policy_end_date && @other_insurance.policy_end_date < 30.days.from_now %>
                 <br><small class="text-danger">
                   <i class="bi bi-exclamation-triangle me-1"></i>

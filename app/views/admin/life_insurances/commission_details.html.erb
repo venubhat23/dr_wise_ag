@@ -50,7 +50,7 @@
           <% if @life_insurance.main_agent_commission_received %>
             <span class="badge bg-success">Paid</span>
             <span class="text-muted small">
-              <%= @life_insurance.main_agent_commission_paid_date&.strftime('%b %d') || 'Date not set' %>
+              <%= @life_insurance.main_agent_commission_paid_date&.strftime('%d %b') || 'Date not set' %>
             </span>
           <% else %>
             <span class="badge bg-warning">Pending</span>

@@ -276,7 +276,7 @@
                             <% if cell[:latest] %>
                               <div class="text-muted mb-1">
                                 <i class="bi bi-clock me-1"></i>
-                                Latest: <%= cell[:latest].strftime('%b %d, %Y') %>
+                                Latest: <%= cell[:latest].strftime('%d %b %Y') %>
                               </div>
                             <% end %>
                             <% if cell[:links].any? %>
@@ -344,7 +344,7 @@
                     <h6 class="text-muted mb-2">Latest Policy:</h6>
                     <div class="d-flex justify-content-between">
                       <span class="fw-bold"><%= data[:latest_policy].policy_number || "Policy ##{data[:latest_policy].id}" %></span>
-                      <small class="text-muted"><%= data[:latest_policy].created_at.strftime('%b %d, %Y') %></small>
+                      <small class="text-muted"><%= data[:latest_policy].created_at.strftime('%d %b %Y') %></small>
                     </div>
                   </div>
                 </div>
@@ -538,7 +538,7 @@
                 </td>
                 <td>
                   <div class="text-dark fw-medium">
-                    <%= first_payout.payout_date&.strftime('%b %d, %Y') || 'Pending' %>
+                    <%= first_payout.payout_date&.strftime('%d %b %Y') || 'Pending' %>
                   </div>
                   <% if payouts.map(&:payout_date).uniq.length > 1 %>
                     <small class="text-muted">Multiple dates</small>

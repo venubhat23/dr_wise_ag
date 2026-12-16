@@ -16,7 +16,7 @@ class Admin::MotorInsuranceDocumentsController < Admin::ApplicationController
               filename: doc.document_name,
               size: doc.document_size,
               url: doc.document_url,
-              created_at: doc.created_at.strftime('%B %d, %Y')
+              created_at: doc.created_at.strftime('%d %B %Y')
             }
           end
         }
@@ -44,7 +44,7 @@ class Admin::MotorInsuranceDocumentsController < Admin::ApplicationController
               filename: @document.document_name,
               size: @document.document_size,
               url: @document.document_url,
-              created_at: @document.created_at.strftime('%B %d, %Y')
+              created_at: @document.created_at.strftime('%d %B %Y')
             }
           }
         else

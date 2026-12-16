@@ -1,4 +1,6 @@
 class Admin::SubAgentsController < Admin::ApplicationController
+  include BulkDeletable
+  bulk_deletable :sub_agent, permission: 'sub_agents', index_path: :admin_sub_agents_path
   include ConfigurablePagination
   before_action :set_sub_agent, only: [:show, :edit, :update, :destroy, :documents, :kyc, :submit_kyc, :create_missing_payouts]
 

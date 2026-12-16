@@ -22,7 +22,7 @@
           </span>
         </div>
         <div class="text-muted small">
-          <i class="bi bi-calendar me-1"></i>Created: <%= @lead.created_at.strftime("%B %d, %Y") %>
+          <i class="bi bi-calendar me-1"></i>Created: <%= @lead.created_at.strftime("%d %B %Y") %>
         </div>
       </div>
     </div>
@@ -120,7 +120,7 @@
               status_class = 'text-success'
               # Try to get actual date from stage history
               if stage_history[stage[:key]].present?
-                date_text = Time.parse(stage_history[stage[:key]]).strftime("%b %d, %Y at %I:%M %p")
+                date_text = Time.parse(stage_history[stage[:key]]).strftime("%d %b %Y at %I:%M %p")
               else
                 date_text = 'Completed'
               end
@@ -267,7 +267,7 @@
         <div class="col-md-4">
           <div class="info-field">
             <label>DATE OF BIRTH</label>
-            <div class="info-value"><%= @lead.birth_date&.strftime("%B %d, %Y") || '-' %></div>
+            <div class="info-value"><%= @lead.birth_date&.strftime("%d %B %Y") || '-' %></div>
           </div>
         </div>
         <div class="col-md-4">
@@ -533,13 +533,13 @@
         <div class="col-md-4">
           <div class="info-field">
             <label>CREATED AT</label>
-            <div class="info-value"><%= @lead.created_at.strftime("%B %d, %Y at %I:%M %p") %></div>
+            <div class="info-value"><%= @lead.created_at.strftime("%d %B %Y at %I:%M %p") %></div>
           </div>
         </div>
         <div class="col-md-4">
           <div class="info-field">
             <label>LAST UPDATED</label>
-            <div class="info-value"><%= @lead.updated_at.strftime("%B %d, %Y at %I:%M %p") %></div>
+            <div class="info-value"><%= @lead.updated_at.strftime("%d %B %Y at %I:%M %p") %></div>
           </div>
         </div>
         <div class="col-md-4">

@@ -83,7 +83,7 @@
                     <div class="d-flex justify-content-between align-items-start mb-1">
                       <h6 class="mb-0"><%= event[:title] %></h6>
                       <small class="text-muted">
-                        <%= event[:date]&.strftime("%b %d, %Y at %I:%M %p") || 'N/A' %>
+                        <%= event[:date]&.strftime("%d %b %Y at %I:%M %p") || 'N/A' %>
                       </small>
                     </div>
                     <p class="text-muted mb-2 small"><%= event[:description] %></p>
@@ -138,13 +138,13 @@
               <% if @policy.try(:policy_start_date).present? %>
                 <div class="col-md-4">
                   <strong class="text-muted d-block">Policy Start</strong>
-                  <%= @policy.policy_start_date.strftime("%b %d, %Y") %>
+                  <%= @policy.policy_start_date.strftime("%d %b %Y") %>
                 </div>
               <% end %>
               <% if @policy.try(:policy_end_date).present? %>
                 <div class="col-md-4">
                   <strong class="text-muted d-block">Policy End</strong>
-                  <%= @policy.policy_end_date.strftime("%b %d, %Y") %>
+                  <%= @policy.policy_end_date.strftime("%d %b %Y") %>
                 </div>
               <% end %>
             </div>

@@ -61,14 +61,14 @@
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted">Upload Date</label>
             <div>
-              <%= @document.created_at.strftime("%B %d, %Y at %I:%M %p") %><br>
+              <%= @document.created_at.strftime("%d %B %Y at %I:%M %p") %><br>
               <small class="text-muted">(<%= time_ago_in_words(@document.created_at) %> ago)</small>
             </div>
           </div>
           <div class="col-md-6 mb-3">
             <label class="form-label text-muted">Last Modified</label>
             <div>
-              <%= @document.updated_at.strftime("%B %d, %Y at %I:%M %p") %><br>
+              <%= @document.updated_at.strftime("%d %B %Y at %I:%M %p") %><br>
               <small class="text-muted">(<%= time_ago_in_words(@document.updated_at) %> ago)</small>
             </div>
           </div>

@@ -735,11 +735,11 @@
           </div>
           <div class="meta-luxury-card">
             <div class="meta-label">Invoice Date</div>
-            <div class="meta-value"><%= @invoice.invoice_date.strftime('%b %d, %Y') %></div>
+            <div class="meta-value"><%= @invoice.invoice_date.strftime('%d %b %Y') %></div>
           </div>
           <div class="meta-luxury-card">
             <div class="meta-label">Due Date</div>
-            <div class="meta-value"><%= @invoice.due_date.strftime('%b %d, %Y') %></div>
+            <div class="meta-value"><%= @invoice.due_date.strftime('%d %b %Y') %></div>
           </div>
           <div class="meta-luxury-card">
             <div class="meta-label">Amount</div>
@@ -775,7 +775,7 @@
               <div><strong>Service Type:</strong> Professional <%= @invoice.payout_type.humanize %> Commission</div>
               <div><strong>Payment Status:</strong> <%= @invoice.status.humanize %></div>
               <% if @invoice.paid_at.present? %>
-                <div><strong>Payment Date:</strong> <%= @invoice.paid_at.strftime('%b %d, %Y at %I:%M %p') %></div>
+                <div><strong>Payment Date:</strong> <%= @invoice.paid_at.strftime('%d %b %Y at %I:%M %p') %></div>
               <% end %>
               <div><strong>Service Period:</strong> <%= @invoice.invoice_date.strftime('%B %Y') %></div>
             </div>
@@ -951,7 +951,7 @@
             <div class="signature-luxury-label">Authorized Premium Signatory</div>
             <div class="signature-luxury-name">Drwise Insurance Services</div>
             <div class="signature-date">
-              Premium Invoice Generated: <%= Date.current.strftime('%B %d, %Y') %>
+              Premium Invoice Generated: <%= Date.current.strftime('%d %B %Y') %>
             </div>
           </div>
         </div>

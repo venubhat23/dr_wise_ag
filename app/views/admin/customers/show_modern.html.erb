@@ -120,7 +120,7 @@
                       </div>
                       <div class="detail-item">
                         <label>Created</label>
-                        <span><%= lead.created_at.strftime("%B %d, %Y") %></span>
+                        <span><%= lead.created_at.strftime("%d %B %Y") %></span>
                       </div>
                     </div>
                     <% if lead.current_stage == 'converted' && lead.stage_updated_at.present? %>
@@ -167,7 +167,7 @@
               <% if @customer.individual? %>
                 <div class="detail-card">
                   <label>Birth Date</label>
-                  <span><%= @customer.birth_date&.strftime("%B %d, %Y") || '-' %></span>
+                  <span><%= @customer.birth_date&.strftime("%d %B %Y") || '-' %></span>
                 </div>
                 <div class="detail-card">
                   <label>Age</label>

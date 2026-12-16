@@ -1,0 +1,141 @@
+<%# Bulk delete toolbar + confirmation modal.
+    Rows need <input type="checkbox" class="form-check-input bulk-select" value="ID" data-name="...">,
+    the header <input type="checkbox" class="form-check-input bulk-select-all">.
+    locals: preview_url:, destroy_url:, noun: (singular, e.g. "affiliate") %>
+<div id="bulkDeleteBar" class="d-none align-items-center gap-2 px-3 py-2 border-bottom bg-danger-subtle"
+     data-preview-url="<%= preview_url %>" data-noun="<%= noun %>">
+  <i class="bi bi-check2-square text-danger"></i>
+  <span class="small fw-semibold"><span id="bulkDeleteCount">0</span> <%= noun %>(s) selected</span>
+  <button type="button" class="btn btn-danger btn-sm py-0 px-2" id="bulkDeleteBtn">
+    <i class="bi bi-trash me-1"></i>Delete <span id="bulkDeleteBtnCount">0</span> <%= noun %>(s)
+  </button>
+  <button type="button" class="btn btn-link btn-sm text-secondary py-0" id="bulkDeleteClear">Clear</button>
+</div>
+
+<div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <%= form_with url: destroy_url, method: :delete, id: 'bulkDeleteForm', class: 'modal-content', data: { turbo: false } do %>
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Delete <span id="bulkDeleteTitleCount">0</span> <%= noun %>(s)?</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="bulkDeleteBody">
+        <div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Checking dependent records…</div>
+      </div>
+      <div id="bulkDeleteIds"></div>
+      <div class="modal-footer">
+        <div class="form-check me-auto">
+          <input class="form-check-input" type="checkbox" id="bulkDeleteAck">
+          <label class="form-check-label small" for="bulkDeleteAck">Yes, delete the selected <%= noun %>(s) and all dependent records listed above. This cannot be undone.</label>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-danger btn-sm" id="bulkDeleteConfirm" disabled>
+          <i class="bi bi-trash me-1"></i>Delete all
+        </button>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+(function () {
+  const bar = document.getElementById('bulkDeleteBar');
+  if (!bar) return;
+  const noun = bar.dataset.noun;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const boxes = () => Array.from(document.querySelectorAll('input.bulk-select'));
+  const selected = () => boxes().filter(b => b.checked);
+
+  function refresh() {
+    const n = selected().length;
+    bar.classList.toggle('d-none', n === 0);
+    bar.classList.toggle('d-flex', n > 0);
+    ['bulkDeleteCount', 'bulkDeleteBtnCount', 'bulkDeleteTitleCount'].forEach(id => document.getElementById(id).textContent = n);
+    const all = document.querySelector('input.bulk-select-all');
+    if (all) {
+      all.checked = n > 0 && n === boxes().length;
+      all.indeterminate = n > 0 && n < boxes().length;
+    }
+  }
+
+  document.addEventListener('change', (e) => {
+    if (e.target.matches('input.bulk-select-all')) {
+      boxes().forEach(b => b.checked = e.target.checked);
+      refresh();
+    } else if (e.target.matches('input.bulk-select')) {
+      refresh();
+    } else if (e.target.id === 'bulkDeleteAck') {
+      document.getElementById('bulkDeleteConfirm').disabled = !e.target.checked;
+    }
+  });
+
+  document.getElementById('bulkDeleteClear').addEventListener('click', () => {
+    boxes().forEach(b => b.checked = false);
+    refresh();
+  });
+
+  document.getElementById('bulkDeleteBtn').addEventListener('click', async () => {
+    const ids = selected().map(b => b.value);
+    if (!ids.length) return;
+
+    const body = document.getElementById('bulkDeleteBody');
+    const ack = document.getElementById('bulkDeleteAck');
+    ack.checked = false;
+    document.getElementById('bulkDeleteConfirm').disabled = true;
+    document.getElementById('bulkDeleteIds').innerHTML =
+      ids.map(id => `<input type="hidden" name="ids[]" value="${esc(id)}">`).join('');
+    body.innerHTML = '<div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Checking dependent records…</div>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('bulkDeleteModal')).show();
+
+    try {
+      const res = await fetch(bar.dataset.previewUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json', 'Accept': 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || ''
+        },
+        body: JSON.stringify({ ids })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      body.innerHTML = renderPreview(data);
+    } catch (err) {
+      body.innerHTML = `<div class="alert alert-danger mb-0">Could not load dependent records: ${esc(err.message)}</div>`;
+    }
+  });
+
+  function renderPreview(data) {
+    const targets = data.targets.map(t => `<span class="badge text-bg-light border me-1 mb-1">#${t.id} ${esc(t.name)}</span>`).join('');
+    const del = data.groups.filter(g => g.action === 'delete');
+    const unl = data.groups.filter(g => g.action === 'unlink');
+    const total = del.reduce((s, g) => s + g.count, 0);
+
+    const row = (g, cls) => `
+      <tr>
+        <td><span class="badge ${cls}">${g.count}</span></td>
+        <td>
+          <div class="fw-semibold small">${esc(g.label)}</div>
+          <div class="small text-muted">${g.samples.map(esc).join(', ')}${g.count > g.samples.length ? ` … +${g.count - g.samples.length} more` : ''}</div>
+        </td>
+      </tr>`;
+
+    let html = `<p class="mb-2">Selected ${esc(noun)}(s) to delete (${data.targets.length}):</p><div class="mb-3">${targets}</div>`;
+    if (!data.groups.length) {
+      html += `<div class="alert alert-success small mb-0"><i class="bi bi-check-circle me-1"></i>No joined / dependent records found. Only the selected ${esc(noun)}(s) will be deleted.</div>`;
+      return html;
+    }
+    if (del.length) {
+      html += `<div class="alert alert-danger small py-2"><i class="bi bi-exclamation-octagon me-1"></i>
+        These ${esc(noun)}(s) have <strong>${total}</strong> joined / dependent record(s). Is it OK to delete all of them as well?</div>
+        <table class="table table-sm align-middle mb-3"><tbody>${del.map(g => row(g, 'text-bg-danger')).join('')}</tbody></table>`;
+    }
+    if (unl.length) {
+      html += `<p class="small fw-semibold mb-1 text-secondary"><i class="bi bi-link-45deg"></i> Kept, only the link to the deleted ${esc(noun)}(s) is removed:</p>
+        <table class="table table-sm align-middle mb-0"><tbody>${unl.map(g => row(g, 'text-bg-secondary')).join('')}</tbody></table>`;
+    }
+    return html;
+  }
+
+  refresh();
+})();
+</script>

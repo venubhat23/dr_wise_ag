@@ -311,7 +311,7 @@
                 <div class="small text-muted"><%= activity[:description] %></div>
                 <div class="small">
                   <span class="text-success fw-bold">+<%= indian_currency(activity[:amount].round) %></span>
-                  <span class="text-muted ms-2"><%= activity[:date].strftime("%b %d") %></span>
+                  <span class="text-muted ms-2"><%= activity[:date].strftime("%d %b") %></span>
                 </div>
               </div>
             </div>

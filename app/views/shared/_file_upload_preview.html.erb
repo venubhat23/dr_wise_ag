@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (fileNameElement) fileNameElement.textContent = file.name;
     if (fileSizeElement) fileSizeElement.textContent = formatFileSize(file.size);
     if (fileTypeElement) fileTypeElement.textContent = file.type || 'Unknown';
-    if (fileDateElement) fileDateElement.textContent = new Date(file.lastModified).toLocaleDateString();
+    if (fileDateElement) fileDateElement.textContent = new Date(file.lastModified).toLocaleDateString('en-IN');
 
     // Check if file is an image
     if (file.type && file.type.startsWith('image/')) {

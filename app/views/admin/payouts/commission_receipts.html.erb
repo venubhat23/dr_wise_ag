@@ -162,7 +162,7 @@
                   <% end %>
                 </td>
                 <td>
-                  <%= receipt.received_date.strftime("%b %d, %Y") %>
+                  <%= receipt.received_date.strftime("%d %b %Y") %>
                 </td>
                 <td>
                   <% if receipt.auto_distributed? %>
@@ -263,7 +263,7 @@
             </div>
             <div class="col-md-6">
               <strong class="text-muted d-block">Distribution Date</strong>
-              <%= receipt.distributed_at&.strftime("%B %d, %Y at %I:%M %p") || 'Not available' %>
+              <%= receipt.distributed_at&.strftime("%d %B %Y at %I:%M %p") || 'Not available' %>
             </div>
           </div>
 

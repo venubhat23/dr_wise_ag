@@ -1,4 +1,6 @@
 class Admin::DistributorsController < Admin::ApplicationController
+  include BulkDeletable
+  bulk_deletable :distributor, permission: 'distributors', index_path: :admin_distributors_path
   include ConfigurablePagination
   before_action :set_distributor, only: [:show, :edit, :update, :destroy, :kyc, :submit_kyc]
 

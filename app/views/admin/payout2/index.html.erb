@@ -535,7 +535,7 @@ function showCommissionBreakdown(policyType, policyId) {
               <td>Rs. ${commission.amount.toLocaleString()}</td>
               <td>${statusBadge}</td>
               <td class="small">${commission.reference}</td>
-              <td class="small">${new Date(commission.date).toLocaleDateString()}</td>
+              <td class="small">${new Date(commission.date).toLocaleDateString('en-IN')}</td>
             </tr>
           `;
         });

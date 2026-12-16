@@ -271,7 +271,7 @@
                       </td>
                       <td>
                         <div class="timestamp">
-                          <div class="date small"><%= ticket.submitted_at.strftime("%b %d, %Y") %></div>
+                          <div class="date small"><%= ticket.submitted_at.strftime("%d %b %Y") %></div>
                           <div class="time text-muted small"><%= ticket.submitted_at.strftime("%I:%M %p") %></div>
                           <div class="time text-muted small">
                             <%= pluralize(ticket.days_since_submission, 'day') %> ago
@@ -280,7 +280,7 @@
                       </td>
                       <td>
                         <div class="timestamp">
-                          <div class="date small"><%= ticket.updated_at.strftime("%b %d, %Y") %></div>
+                          <div class="date small"><%= ticket.updated_at.strftime("%d %b %Y") %></div>
                           <div class="time text-muted small"><%= ticket.updated_at.strftime("%I:%M %p") %></div>
                         </div>
                       </td>

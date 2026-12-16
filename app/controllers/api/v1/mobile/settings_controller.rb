@@ -241,7 +241,7 @@ class Api::V1::Mobile::SettingsController < Api::V1::Mobile::BaseController
       success: true,
       data: {
         terms_content: terms_content.present? ? terms_content : get_default_terms_content,
-        last_updated: SystemSetting.find_by(key: 'system_config')&.updated_at&.strftime('%B %d, %Y') || 'Not available'
+        last_updated: SystemSetting.find_by(key: 'system_config')&.updated_at&.strftime('%d %B %Y') || 'Not available'
       }
     }
   end

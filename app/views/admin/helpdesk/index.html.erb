@@ -204,7 +204,7 @@
                       <span class="assigned-agent"><%= ticket[:assigned_to] %></span>
                     </td>
                     <td>
-                      <span class="ticket-time" title="<%= ticket[:created_at].strftime('%B %d, %Y at %I:%M %p') %>">
+                      <span class="ticket-time" title="<%= ticket[:created_at].strftime('%d %B %Y at %I:%M %p') %>">
                         <%= time_ago_in_words(ticket[:created_at]) %> ago
                       </span>
                     </td>

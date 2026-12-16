@@ -1,4 +1,6 @@
 class Admin::InvestorsController < Admin::ApplicationController
+  include BulkDeletable
+  bulk_deletable :investor, permission: 'investors', index_path: :admin_investors_path
   include LocationData
   include ConfigurablePagination
   before_action :set_investor, only: [:show, :edit, :update, :destroy, :toggle_status, :summary, :pay_yearly, :unpay_yearly, :add_payout_year, :remove_payout_year, :mark_year_paid]

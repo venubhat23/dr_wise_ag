@@ -80,7 +80,7 @@
         <div class="d-flex justify-content-between">
           <div>
             <h6 class="text-muted mb-2">Submitted</h6>
-            <h6 class="mb-0 text-muted"><%= @client_request.submitted_at.strftime("%b %d, %Y") %></h6>
+            <h6 class="mb-0 text-muted"><%= @client_request.submitted_at.strftime("%d %b %Y") %></h6>
             <small class="text-muted"><%= @client_request.submitted_at.strftime("%I:%M %p") %></small>
           </div>
           <div class="bg-info bg-opacity-10 rounded p-3">
@@ -146,7 +146,7 @@
             <div class="d-flex align-items-center">
               <i class="bi bi-calendar-check text-warning me-2"></i>
               <span>
-                <%= @client_request.submitted_at.strftime("%B %d, %Y") %>
+                <%= @client_request.submitted_at.strftime("%d %B %Y") %>
                 <small class="text-muted">at <%= @client_request.submitted_at.strftime("%I:%M %p") %></small>
               </span>
             </div>
@@ -177,7 +177,7 @@
             <div class="d-flex align-items-center">
               <i class="bi bi-check-circle text-success me-2"></i>
               <span>
-                <%= @client_request.resolved_at.strftime("%B %d, %Y") %>
+                <%= @client_request.resolved_at.strftime("%d %B %Y") %>
                 <small class="text-muted">at <%= @client_request.resolved_at.strftime("%I:%M %p") %></small>
               </span>
             </div>
@@ -301,7 +301,7 @@
           <div class="col-6">
             <div class="bg-light rounded p-3 text-center">
               <div class="fs-6 fw-bold text-info">
-                <%= @client_request.submitted_at.strftime("%b %d") %>
+                <%= @client_request.submitted_at.strftime("%d %b") %>
               </div>
               <small class="text-muted">Submitted</small>
             </div>

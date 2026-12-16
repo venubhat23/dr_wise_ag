@@ -637,6 +637,9 @@
       });
     </script>
 
+    <!-- Indian date format (DD/MM/YYYY) for all date inputs -->
+    <%= render 'shared/indian_date_inputs' %>
+
     <!-- Global Form Enhancement Script -->
     <script>
 <%= File.read(Rails.root.join('app/assets/javascripts/form_enhancements.js')).html_safe %>

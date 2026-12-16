@@ -124,7 +124,7 @@
         <div class="col-md-6 col-lg-3">
           <div class="info-field">
             <label>BIRTH DATE</label>
-            <div class="info-value"><%= @customer.birth_date&.strftime("%B %d, %Y") || '-' %></div>
+            <div class="info-value"><%= @customer.birth_date&.strftime("%d %B %Y") || '-' %></div>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
@@ -276,7 +276,7 @@
                 <tr>
                   <td><%= family_member.name %></td>
                   <td><span class="badge bg-info"><%= family_member.relationship.humanize %></span></td>
-                  <td><%= family_member.birth_date&.strftime("%B %d, %Y") %></td>
+                  <td><%= family_member.birth_date&.strftime("%d %B %Y") %></td>
                   <td><%= family_member.age %> years</td>
                   <td><%= family_member.gender&.humanize %></td>
                   <td>
@@ -468,7 +468,7 @@
                     </div>
                     <div class="meta-item">
                       <i class="bi bi-calendar3 meta-icon"></i>
-                      <span class="meta-text"><%= document.created_at.strftime("%b %d") %></span>
+                      <span class="meta-text"><%= document.created_at.strftime("%d %b") %></span>
                     </div>
                   </div>
                 </div>
@@ -577,7 +577,7 @@
                   </div>
                   <div class="meta-item">
                     <i class="bi bi-calendar3 meta-icon"></i>
-                    <span class="meta-text"><%= document.created_at.strftime("%b %d") %></span>
+                    <span class="meta-text"><%= document.created_at.strftime("%d %b") %></span>
                   </div>
                 </div>
               </div>
@@ -729,7 +729,7 @@
           <div class="col-md-4">
             <div class="info-field">
               <label>DATE OF BIRTH</label>
-              <div class="info-value"><%= @customer.nominee_date_of_birth&.strftime("%B %d, %Y") || '-' %></div>
+              <div class="info-value"><%= @customer.nominee_date_of_birth&.strftime("%d %B %Y") || '-' %></div>
             </div>
           </div>
         </div>

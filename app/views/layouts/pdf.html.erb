@@ -148,7 +148,7 @@
   </div>
 
   <div class="export-info">
-    <p><strong>Generated on:</strong> <%= Time.current.strftime('%B %d, %Y at %I:%M %p') %></p>
+    <p><strong>Generated on:</strong> <%= Time.current.strftime('%d %B %Y at %I:%M %p') %></p>
     <% if @date_range.present? %>
       <p><strong>Date Range:</strong> <%= @date_range %></p>
     <% end %>

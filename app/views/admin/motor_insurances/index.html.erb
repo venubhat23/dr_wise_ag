@@ -763,7 +763,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   if (miPanel && miPanel.style.display !== 'none') initMiSelect2();
   if (miPanel) {
-    var miAdvFields = miPanel.querySelectorAll('select, input[type=date]');
+    var miAdvFields = miPanel.querySelectorAll('select, input[type=date], input[data-ddmm-date]');
     miAdvFields.forEach(function(el) {
       el.addEventListener('change', function() {
         var any = Array.from(miAdvFields).some(function(f) { return f.value !== ''; });

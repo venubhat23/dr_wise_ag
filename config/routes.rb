@@ -342,6 +342,10 @@ Rails.application.routes.draw do
 
     # Sub Agent management (legacy)
     resources :sub_agents do
+      collection do
+        post :bulk_delete_preview
+        delete :bulk_destroy
+      end
       # Pre-tracking membership history + member since (see Admin::OlderSubscriptionsController)
       resources :older_subscriptions, only: [:create, :update, :destroy] do
         collection { patch :member_since }
@@ -390,6 +394,10 @@ Rails.application.routes.draw do
 
     # Distributor management
     resources :distributors do
+      collection do
+        post :bulk_delete_preview
+        delete :bulk_destroy
+      end
       # Pre-tracking membership history + member since (see Admin::OlderSubscriptionsController)
       resources :older_subscriptions, only: [:create, :update, :destroy] do
         collection { patch :member_since }
@@ -418,6 +426,8 @@ Rails.application.routes.draw do
     # Investor management
     resources :investors do
       collection do
+        post :bulk_delete_preview
+        delete :bulk_destroy
         get :investor_summary
       end
       member do

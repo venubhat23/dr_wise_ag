@@ -1131,7 +1131,7 @@ class Admin::CommissionTrackingController < ApplicationController
       {
         status: commission_payout.status,
         amount: commission_payout.payout_amount,
-        payout_date: commission_payout.payout_date&.strftime("%b %d, %Y"),
+        payout_date: commission_payout.payout_date&.strftime("%d %b %Y"),
         transaction_id: commission_payout.transaction_id
       }
     else

@@ -124,17 +124,17 @@
     <div class="row">
       <div class="col-md-4 mb-3">
         <label class="form-label">Policy Booking Date</label>
-        <input type="text" class="form-control" value="<%= @other_insurance.policy_booking_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @other_insurance.policy_booking_date&.strftime('%d %B %Y') %>" readonly>
       </div>
 
       <div class="col-md-4 mb-3">
         <label class="form-label">Policy Start Date*</label>
-        <input type="text" class="form-control" value="<%= @other_insurance.policy_start_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @other_insurance.policy_start_date&.strftime('%d %B %Y') %>" readonly>
       </div>
 
       <div class="col-md-4 mb-3">
         <label class="form-label">Policy End Date*</label>
-        <input type="text" class="form-control" value="<%= @other_insurance.policy_end_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @other_insurance.policy_end_date&.strftime('%d %B %Y') %>" readonly>
       </div>
     </div>
 
@@ -240,7 +240,7 @@
       </div>
       <div class="col-md-4 mb-3">
         <label class="form-label">Commission Paid Date</label>
-        <input type="text" class="form-control" value="<%= @other_insurance.main_agent_commission_paid_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @other_insurance.main_agent_commission_paid_date&.strftime('%d %B %Y') %>" readonly>
       </div>
       <div class="col-md-4 mb-3">
         <label class="form-label">Transaction ID</label>
@@ -274,12 +274,12 @@
     <div class="row">
       <div class="col-md-6 mb-3">
         <label class="form-label">Installment Autopay Start Date</label>
-        <input type="text" class="form-control" value="<%= @other_insurance.installment_autopay_start_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @other_insurance.installment_autopay_start_date&.strftime('%d %B %Y') %>" readonly>
       </div>
 
       <div class="col-md-6 mb-3">
         <label class="form-label">Installment Autopay End Date</label>
-        <input type="text" class="form-control" value="<%= @other_insurance.installment_autopay_end_date&.strftime('%B %d, %Y') %>" readonly>
+        <input type="text" class="form-control" value="<%= @other_insurance.installment_autopay_end_date&.strftime('%d %B %Y') %>" readonly>
       </div>
     </div>
     </div>
@@ -374,12 +374,12 @@
     <div class="row">
       <div class="col-md-6 mb-3">
         <label class="form-label">Created At</label>
-        <input type="text" class="form-control" value="<%= @other_insurance.created_at&.strftime('%B %d, %Y at %I:%M %p') %>" readonly>
+        <input type="text" class="form-control" value="<%= @other_insurance.created_at&.strftime('%d %B %Y at %I:%M %p') %>" readonly>
       </div>
 
       <div class="col-md-6 mb-3">
         <label class="form-label">Last Updated At</label>
-        <input type="text" class="form-control" value="<%= @other_insurance.updated_at&.strftime('%B %d, %Y at %I:%M %p') %>" readonly>
+        <input type="text" class="form-control" value="<%= @other_insurance.updated_at&.strftime('%d %B %Y at %I:%M %p') %>" readonly>
       </div>
     </div>
     </div>
@@ -758,7 +758,7 @@ setTimeout(aggressiveCleanup, 1000);
                           <p class="text-muted mb-1 small"><%= truncate(document.description, length: 100) %></p>
                         <% end %>
                         <small class="text-success">
-                          <i class="bi bi-cloud-check me-1"></i>Stored in Cloudflare R2 • Uploaded <%= document.created_at.strftime("%B %d, %Y") %>
+                          <i class="bi bi-cloud-check me-1"></i>Stored in Cloudflare R2 • Uploaded <%= document.created_at.strftime("%d %B %Y") %>
                         </small>
                       </div>
                       <div class="btn-group" role="group">
@@ -931,7 +931,7 @@ setTimeout(aggressiveCleanup, 1000);
                           <p class="text-muted mb-1 small"><%= truncate(document.description, length: 100) %></p>
                         <% end %>
                         <small class="text-secondary">
-                          <i class="bi bi-archive me-1"></i>Legacy Upload • Uploaded <%= document.created_at.strftime("%B %d, %Y") %>
+                          <i class="bi bi-archive me-1"></i>Legacy Upload • Uploaded <%= document.created_at.strftime("%d %B %Y") %>
                         </small>
                       </div>
                       <div class="btn-group" role="group">

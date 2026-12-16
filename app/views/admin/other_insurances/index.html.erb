@@ -664,7 +664,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   if (oiPanel && oiPanel.style.display !== 'none') initOiSelect2();
   if (oiPanel) {
-    var oiAdvFields = oiPanel.querySelectorAll('select, input[type=date]');
+    var oiAdvFields = oiPanel.querySelectorAll('select, input[type=date], input[data-ddmm-date]');
     oiAdvFields.forEach(function(el) {
       el.addEventListener('change', function() {
         var any = Array.from(oiAdvFields).some(function(f) { return f.value !== ''; });

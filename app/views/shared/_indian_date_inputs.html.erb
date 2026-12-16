@@ -1,0 +1,6 @@
+<%# DD/MM/YYYY picker for every <input type="date">; see app/assets/javascripts/indian_date_inputs.js %>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script>
+<%= File.read(Rails.root.join('app/assets/javascripts/indian_date_inputs.js')).html_safe %>
+</script>

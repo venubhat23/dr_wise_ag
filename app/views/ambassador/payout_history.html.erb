@@ -54,7 +54,7 @@
                     <span class="badge bg-secondary"><%= payout.status.humanize %></span>
                   <% end %>
                 </td>
-                <td><%= (payout.payout_date || payout.created_at).strftime("%b %d, %Y") %></td>
+                <td><%= (payout.payout_date || payout.created_at).strftime("%d %b %Y") %></td>
               </tr>
             <% end %>
           </tbody>

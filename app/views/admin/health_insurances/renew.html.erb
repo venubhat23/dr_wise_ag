@@ -12,7 +12,7 @@
       Creating renewal policy for: <strong><%= @health_insurance.policy_number %></strong>
       <span class="badge bg-warning text-dark ms-2">
         <% original_policy = HealthInsurance.find(params[:id]) %>
-        Expires: <%= original_policy.policy_end_date ? original_policy.policy_end_date.strftime('%B %d, %Y') : 'N/A' %>
+        Expires: <%= original_policy.policy_end_date ? original_policy.policy_end_date.strftime('%d %B %Y') : 'N/A' %>
       </span>
     </p>
   </div>

@@ -24,7 +24,7 @@
             for vehicle <strong><%= @motor_insurance.registration_number %></strong>
             <% if @motor_insurance.policy_end_date.present? %>
               <span class="badge bg-warning text-dark ms-2">
-                Expires: <%= @motor_insurance.policy_end_date.strftime("%B %d, %Y") %>
+                Expires: <%= @motor_insurance.policy_end_date.strftime("%d %B %Y") %>
               </span>
             <% end %>
           </p>
@@ -49,8 +49,8 @@
         <h5 class="alert-heading mb-1">Renewal Information</h5>
         <p class="mb-0">
           This form has been pre-filled with data from the original policy.
-          The new policy will start from <strong><%= @renewed_policy.policy_start_date.strftime("%B %d, %Y") %></strong>
-          and end on <strong><%= @renewed_policy.policy_end_date.strftime("%B %d, %Y") %></strong>.
+          The new policy will start from <strong><%= @renewed_policy.policy_start_date.strftime("%d %B %Y") %></strong>
+          and end on <strong><%= @renewed_policy.policy_end_date.strftime("%d %B %Y") %></strong>.
           Please review and update the premium amounts and any changed information.
         </p>
       </div>

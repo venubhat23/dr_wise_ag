@@ -110,7 +110,7 @@ module Admin
                   role: user.user_type.humanize,
                   role_color: role_color,
                   session_count: session_count,
-                  last_login: last_login ? last_login.in_time_zone('Asia/Kolkata').strftime('%b %d, %Y %I:%M %p') : 'Never'
+                  last_login: last_login ? last_login.in_time_zone('Asia/Kolkata').strftime('%d %b %Y %I:%M %p') : 'Never'
                 }
               end.sort_by { |u| -u[:session_count] }
 
@@ -155,7 +155,7 @@ module Admin
         data = {
           today_logins: today_activities.respond_to?(:logins) ? today_activities.logins.count : Ahoy::Visit.where(started_at: Time.zone.now.beginning_of_day..Time.zone.now.end_of_day).count,
           today_logouts: today_activities.respond_to?(:logouts) ? today_activities.logouts.count : 0,
-          current_time: Time.zone.now.strftime("%B %d, %Y %I:%M:%S %p IST"),
+          current_time: Time.zone.now.strftime("%d %B %Y %I:%M:%S %p IST"),
           recent_activities: (recent_activities || []).first(5).map do |activity|
             occurred_time = activity.respond_to?(:occurred_at) ? activity.occurred_at : activity.started_at
             activity_type = activity.respond_to?(:activity_type) ? activity.activity_type : 'login'

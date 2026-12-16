@@ -263,7 +263,7 @@
                 <td><%= policy[:customer] %></td>
                 <td><%= indian_currency(policy[:premium].round) %></td>
                 <td class="text-success fw-bold"><%= indian_currency(policy[:commission].round) %></td>
-                <td><%= policy[:created_at].strftime("%b %d, %Y") %></td>
+                <td><%= policy[:created_at].strftime("%d %b %Y") %></td>
               </tr>
             <% end %>
           </tbody>

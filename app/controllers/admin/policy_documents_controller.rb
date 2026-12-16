@@ -24,7 +24,7 @@ class Admin::PolicyDocumentsController < Admin::ApplicationController
             download_url: doc.download_url,
             r2_content_type: doc.r2_content_type,
             uploaded_by: doc.uploaded_by,
-            created_at: doc.created_at.strftime('%B %d, %Y at %I:%M %p')
+            created_at: doc.created_at.strftime('%d %B %Y at %I:%M %p')
           }
         end
       }
@@ -70,7 +70,7 @@ class Admin::PolicyDocumentsController < Admin::ApplicationController
           filename: @policy_document.document_name,
           size: @policy_document.document_size,
           url: @policy_document.document_url,
-          created_at: @policy_document.created_at.strftime('%B %d, %Y at %I:%M %p')
+          created_at: @policy_document.created_at.strftime('%d %B %Y at %I:%M %p')
         }
       }
     else
@@ -93,7 +93,7 @@ class Admin::PolicyDocumentsController < Admin::ApplicationController
         size: @policy_document.document_size,
         url: @policy_document.document_url,
         uploaded_by: @policy_document.uploaded_by,
-        created_at: @policy_document.created_at.strftime('%B %d, %Y at %I:%M %p')
+        created_at: @policy_document.created_at.strftime('%d %B %Y at %I:%M %p')
       }
     }
   end

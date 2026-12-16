@@ -8,7 +8,7 @@
     <p class="text-muted mb-0">
       Creating renewal policy for: <strong><%= @original_policy.policy_number %></strong>
       <span class="badge bg-warning text-dark ms-2">
-        Expires: <%= @original_policy.policy_end_date&.strftime('%B %d, %Y') %>
+        Expires: <%= @original_policy.policy_end_date&.strftime('%d %B %Y') %>
       </span>
     </p>
   </div>
@@ -31,8 +31,8 @@
     <h6 class="alert-heading mb-1">Policy Renewal Information</h6>
     <p class="mb-0">
       This form is pre-filled with data from the original policy. Please review and update any changes needed for the renewal.
-      The new policy will start from <strong><%= @renewed_policy.policy_start_date&.strftime('%B %d, %Y') %></strong>
-      and expire on <strong><%= @renewed_policy.policy_end_date&.strftime('%B %d, %Y') %></strong>.
+      The new policy will start from <strong><%= @renewed_policy.policy_start_date&.strftime('%d %B %Y') %></strong>
+      and expire on <strong><%= @renewed_policy.policy_end_date&.strftime('%d %B %Y') %></strong>.
     </p>
   </div>
 </div>

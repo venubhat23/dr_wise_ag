@@ -92,11 +92,11 @@
           </div>
           <div class="col-md-6">
             <strong class="text-muted d-block">Scheduled Date</strong>
-            <%= @payout.payout_date&.strftime("%B %d, %Y") || '-' %>
+            <%= @payout.payout_date&.strftime("%d %B %Y") || '-' %>
           </div>
           <div class="col-md-6">
             <strong class="text-muted d-block">Created On</strong>
-            <%= @payout.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+            <%= @payout.created_at.strftime("%d %B %Y at %I:%M %p") %>
           </div>
         </div>
       </div>
@@ -136,7 +136,7 @@
             </div>
             <div class="col-md-6">
               <strong class="text-muted d-block">Policy Start Date</strong>
-              <%= @policy.try(:policy_start_date)&.strftime("%B %d, %Y") || '-' %>
+              <%= @policy.try(:policy_start_date)&.strftime("%d %B %Y") || '-' %>
             </div>
           </div>
         </div>
@@ -253,7 +253,7 @@
                       <strong><%= log.action.humanize %></strong>
                       <p class="mb-1 text-muted small"><%= log.notes if log.notes.present? %></p>
                       <small class="text-muted">
-                        by <%= log.performed_by %> • <%= log.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+                        by <%= log.performed_by %> • <%= log.created_at.strftime("%d %B %Y at %I:%M %p") %>
                       </small>
                     </div>
                   </div>
@@ -339,12 +339,12 @@
           </div>
           <div class="d-flex justify-content-between mb-1">
             <span class="text-muted">Created:</span>
-            <span><%= @payout.created_at.strftime("%b %d, %Y") %></span>
+            <span><%= @payout.created_at.strftime("%d %b %Y") %></span>
           </div>
           <% if @payout.payout_date %>
             <div class="d-flex justify-content-between mb-1">
               <span class="text-muted">Due Date:</span>
-              <span><%= @payout.payout_date.strftime("%b %d, %Y") %></span>
+              <span><%= @payout.payout_date.strftime("%d %b %Y") %></span>
             </div>
           <% end %>
         </div>

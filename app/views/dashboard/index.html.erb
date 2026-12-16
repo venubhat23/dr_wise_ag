@@ -2873,7 +2873,7 @@ function updateCurrentPeriodFromDates() {
 
     const formatDisplayDate = (date) => {
       const options = { year: 'numeric', month: 'short', day: 'numeric' };
-      return date.toLocaleDateString('en-US', options);
+      return date.toLocaleDateString('en-IN', options);
     };
 
     const displayText = `${formatDisplayDate(startDate)} - ${formatDisplayDate(endDate)}`;

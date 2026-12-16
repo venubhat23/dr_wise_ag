@@ -121,10 +121,14 @@
   </div>
   <div class="card-body p-0">
     <% if @distributors.any? %>
+      <% if can_delete?('distributors') %>
+        <%= render 'admin/shared/bulk_delete', preview_url: bulk_delete_preview_admin_distributors_path, destroy_url: bulk_destroy_admin_distributors_path, noun: 'ambassador' %>
+      <% end %>
       <div class="table-responsive">
         <table class="table table-hover mb-0">
           <thead class="bg-light">
             <tr>
+              <% if can_delete?('distributors') %><th class="border-0" style="width:36px"><input type="checkbox" class="form-check-input bulk-select-all" title="Select all on this page"></th><% end %>
               <th class="border-0" data-sort-key="first_name">Ambassador</th>
               <th class="border-0">Contact</th>
               <th class="border-0">Affiliates</th>
@@ -137,6 +141,7 @@
           <tbody>
             <% @distributors.each do |distributor| %>
               <tr class="<%= distributor.deactivated? ? 'table-warning opacity-75' : '' %>">
+                <% if can_delete?('distributors') %><td><input type="checkbox" class="form-check-input bulk-select" value="<%= distributor.id %>" aria-label="Select"></td><% end %>
                 <td>
                   <div class="d-flex align-items-center">
                     <!-- Profile Image Circle -->

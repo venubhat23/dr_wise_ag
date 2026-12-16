@@ -139,7 +139,7 @@
       <h5 class="mb-0">Session Activities</h5>
       <small class="text-muted" id="current-time">
         <i class="bi bi-clock me-1"></i>
-        <%= Time.zone.now.strftime("%B %d, %Y %I:%M:%S %p IST") %>
+        <%= Time.zone.now.strftime("%d %B %Y %I:%M:%S %p IST") %>
       </small>
     </div>
   </div>
@@ -205,7 +205,7 @@
                 <% occurred_time = activity.respond_to?(:occurred_at) ? activity.occurred_at : activity.started_at %>
                 <div>
                   <div class="fw-medium"><%= occurred_time.in_time_zone('Asia/Kolkata').strftime("%I:%M %p") %></div>
-                  <small class="text-muted"><%= occurred_time.in_time_zone('Asia/Kolkata').strftime("%b %d, %Y") %></small>
+                  <small class="text-muted"><%= occurred_time.in_time_zone('Asia/Kolkata').strftime("%d %b %Y") %></small>
                 </div>
               </td>
               <td>

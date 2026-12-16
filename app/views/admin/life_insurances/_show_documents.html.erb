@@ -207,7 +207,7 @@
                             <p class="text-muted mb-1 small"><%= truncate(document.description, length: 100) %></p>
                           <% end %>
                           <small class="text-primary d-block">
-                            <i class="bi bi-calendar-check me-1"></i>Uploaded by <%= document.uploaded_by || "Admin User" %> on <%= document.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+                            <i class="bi bi-calendar-check me-1"></i>Uploaded by <%= document.uploaded_by || "Admin User" %> on <%= document.created_at.strftime("%d %B %Y at %I:%M %p") %>
                           </small>
                         </div>
                         <div class="btn-group" role="group">
@@ -273,7 +273,7 @@
                             <p class="text-muted mb-1 small"><%= truncate(document.description, length: 100) %></p>
                           <% end %>
                           <small class="text-info d-block">
-                            <i class="bi bi-cloud-check me-1"></i>Stored in Cloudflare R2 • Uploaded on <%= document.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+                            <i class="bi bi-cloud-check me-1"></i>Stored in Cloudflare R2 • Uploaded on <%= document.created_at.strftime("%d %B %Y at %I:%M %p") %>
                           </small>
                         </div>
                         <div class="btn-group" role="group">
@@ -339,7 +339,7 @@
                             <p class="text-muted mb-1 small"><%= truncate(document.description, length: 100) %></p>
                           <% end %>
                           <small class="text-warning d-block">
-                            <i class="bi bi-cloud-check me-1"></i>Stored in Cloudflare R2 • Uploaded on <%= document.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+                            <i class="bi bi-cloud-check me-1"></i>Stored in Cloudflare R2 • Uploaded on <%= document.created_at.strftime("%d %B %Y at %I:%M %p") %>
                           </small>
                         </div>
                         <div class="btn-group" role="group">

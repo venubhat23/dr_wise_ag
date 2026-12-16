@@ -746,7 +746,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (hiPanel && hiPanel.style.display !== 'none') initHiSelect2();
 
   if (hiPanel) {
-    var hiAdvFields = hiPanel.querySelectorAll('select, input[type=date]');
+    var hiAdvFields = hiPanel.querySelectorAll('select, input[type=date], input[data-ddmm-date]');
     hiAdvFields.forEach(function(el) {
       el.addEventListener('change', function() {
         var anyFilled = Array.from(hiAdvFields).some(function(f) { return f.value !== ''; });

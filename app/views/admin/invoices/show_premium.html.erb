@@ -716,7 +716,7 @@
           </div>
           <div class="meta-card">
             <div class="label">Invoice Date</div>
-            <div class="value"><%= @invoice.invoice_date.strftime('%b %d, %Y') %></div>
+            <div class="value"><%= @invoice.invoice_date.strftime('%d %b %Y') %></div>
           </div>
         </div>
 
@@ -742,7 +742,7 @@
               <div><strong>Payment Type:</strong> <%= @invoice.payout_type.humanize %> Commission</div>
               <div><strong>Status:</strong> <%= @invoice.status.humanize %></div>
               <% if @invoice.paid_at.present? %>
-                <div><strong>Paid Date:</strong> <%= @invoice.paid_at.strftime('%b %d, %Y at %I:%M %p') %></div>
+                <div><strong>Paid Date:</strong> <%= @invoice.paid_at.strftime('%d %b %Y at %I:%M %p') %></div>
               <% end %>
             </div>
           </div>
@@ -877,7 +877,7 @@
             <div class="signature-label">Authorized Signatory</div>
             <div class="signature-name">Drwise Insurance Services</div>
             <div style="font-size: 11px; color: #94a3b8; margin-top: 8px;">
-              Generated on <%= Date.current.strftime('%b %d, %Y') %>
+              Generated on <%= Date.current.strftime('%d %b %Y') %>
             </div>
           </div>
         </div>

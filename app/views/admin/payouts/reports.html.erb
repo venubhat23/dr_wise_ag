@@ -265,7 +265,7 @@
                   <strong class="text-success"><%= indian_currency(payout.payout_amount) %></strong>
                 </td>
                 <td>
-                  <%= payout.payout_date&.strftime("%b %d, %Y") || '-' %>
+                  <%= payout.payout_date&.strftime("%d %b %Y") || '-' %>
                 </td>
                 <td>
                   <span class="badge bg-<%=

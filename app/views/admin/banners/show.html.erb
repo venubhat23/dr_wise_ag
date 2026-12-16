@@ -21,14 +21,14 @@
   <div class="alert alert-warning d-flex align-items-center mb-4">
     <i class="bi bi-clock-history me-2"></i>
     <div>
-      <strong>Expired Banner:</strong> This banner expired on <%= @banner.display_end_date.strftime('%B %d, %Y') %> and is no longer displayed to users.
+      <strong>Expired Banner:</strong> This banner expired on <%= @banner.display_end_date.strftime('%d %B %Y') %> and is no longer displayed to users.
     </div>
   </div>
 <% elsif @banner.upcoming? %>
   <div class="alert alert-info d-flex align-items-center mb-4">
     <i class="bi bi-calendar-event me-2"></i>
     <div>
-      <strong>Upcoming Banner:</strong> This banner will start displaying on <%= @banner.display_start_date.strftime('%B %d, %Y') %>.
+      <strong>Upcoming Banner:</strong> This banner will start displaying on <%= @banner.display_start_date.strftime('%d %B %Y') %>.
     </div>
   </div>
 <% elsif @banner.current? && @banner.status? %>
@@ -128,10 +128,10 @@
             <label class="form-label text-muted mb-1">Display Period</label>
             <div>
               <small class="d-block">
-                <strong>Start:</strong> <%= @banner.display_start_date.strftime('%B %d, %Y') %>
+                <strong>Start:</strong> <%= @banner.display_start_date.strftime('%d %B %Y') %>
               </small>
               <small class="d-block">
-                <strong>End:</strong> <%= @banner.display_end_date.strftime('%B %d, %Y') %>
+                <strong>End:</strong> <%= @banner.display_end_date.strftime('%d %B %Y') %>
               </small>
               <small class="d-block mt-2">
                 <% if @banner.current? %>
@@ -149,7 +149,7 @@
           <div class="col-12">
             <label class="form-label text-muted mb-1">Created</label>
             <div>
-              <small><%= @banner.created_at.strftime('%B %d, %Y at %I:%M %p') %></small>
+              <small><%= @banner.created_at.strftime('%d %B %Y at %I:%M %p') %></small>
             </div>
           </div>
 
@@ -157,7 +157,7 @@
           <div class="col-12">
             <label class="form-label text-muted mb-1">Last Modified</label>
             <div>
-              <small><%= @banner.updated_at.strftime('%B %d, %Y at %I:%M %p') %></small>
+              <small><%= @banner.updated_at.strftime('%d %B %Y at %I:%M %p') %></small>
             </div>
           </div>
 

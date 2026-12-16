@@ -82,10 +82,14 @@
 <div class="card shadow-sm">
   <div class="card-body">
     <% if @investors.any? %>
+      <% if can_delete?('investors') %>
+        <%= render 'admin/shared/bulk_delete', preview_url: bulk_delete_preview_admin_investors_path, destroy_url: bulk_destroy_admin_investors_path, noun: 'investor' %>
+      <% end %>
       <div class="table-responsive">
         <table class="table table-hover align-middle">
           <thead class="table-light">
             <tr>
+              <% if can_delete?('investors') %><th style="width:36px"><input type="checkbox" class="form-check-input bulk-select-all" title="Select all on this page"></th><% end %>
               <th>Name</th>
               <th>Contact Info</th>
               <th>Investment Amount</th>
@@ -97,6 +101,7 @@
           <tbody>
             <% @investors.each do |investor| %>
               <tr>
+                <% if can_delete?('investors') %><td><input type="checkbox" class="form-check-input bulk-select" value="<%= investor.id %>" aria-label="Select"></td><% end %>
                 <td>
                   <div class="d-flex align-items-center">
                     <% last_paid = @latest_yearly_payouts[investor.id] %>

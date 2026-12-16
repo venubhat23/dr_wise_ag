@@ -55,11 +55,11 @@
           </div>
           <div class="col-md-6 mb-3">
             <strong>Policy Start Date:</strong><br>
-            <%= @motor_insurance.policy_start_date.strftime("%B %d, %Y") if @motor_insurance.policy_start_date %>
+            <%= @motor_insurance.policy_start_date.strftime("%d %B %Y") if @motor_insurance.policy_start_date %>
           </div>
           <div class="col-md-6 mb-3">
             <strong>Policy End Date:</strong><br>
-            <%= @motor_insurance.policy_end_date.strftime("%B %d, %Y") if @motor_insurance.policy_end_date %>
+            <%= @motor_insurance.policy_end_date.strftime("%d %B %Y") if @motor_insurance.policy_end_date %>
             <% if @motor_insurance.expiring_soon? %>
               <span class="badge bg-warning ms-2">Expiring Soon</span>
             <% elsif @motor_insurance.expired? %>
@@ -96,7 +96,7 @@
           </div>
           <div class="col-md-6 mb-3">
             <strong>Policy Booking Date:</strong><br>
-            <%= @motor_insurance.policy_booking_date.strftime("%B %d, %Y") if @motor_insurance.policy_booking_date %>
+            <%= @motor_insurance.policy_booking_date.strftime("%d %B %Y") if @motor_insurance.policy_booking_date %>
           </div>
           <% if @motor_insurance.make.present? || @motor_insurance.model.present? %>
             <div class="col-md-6 mb-3">

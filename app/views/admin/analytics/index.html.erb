@@ -521,7 +521,7 @@
             <% if @filter_month.present? %>
               <%= Date::MONTHNAMES[@filter_month] %> <%= @filter_year %>
             <% else %>
-              <%= @filter_start_date&.strftime('%b %d, %Y') %> – <%= @filter_end_date&.strftime('%b %d, %Y') %>
+              <%= @filter_start_date&.strftime('%d %b %Y') %> – <%= @filter_end_date&.strftime('%d %b %Y') %>
             <% end %>
           </strong>
         </small>

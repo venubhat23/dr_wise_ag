@@ -63,10 +63,25 @@
           <div class="row mt-3">
             <div class="col-md-6">
               <%= form.label :sub_agent_id, "Affiliate *", class: "form-label" %>
+<%
+                # Keep the client's current affiliate selectable even if they are no longer
+                # active, otherwise saving the form would silently drop the assignment.
+                affiliate_choices = @sub_agents.to_a
+                current_affiliate = @customer.affiliate
+                if current_affiliate && affiliate_choices.none? { |sa| sa.id == current_affiliate.id }
+                  affiliate_choices.unshift(current_affiliate)
+                end
+                affiliate_options = [['Self', nil]] + affiliate_choices.map do |sa|
+                  label = "#{sa.first_name} #{sa.last_name}".squish
+                  label += ' (inactive)' unless sa.active?
+                  [label, sa.id, { data: { mobile: sa.mobile, email: sa.email, code: sa.referral_code } }]
+                end
+              %>
               <%= form.select :sub_agent_id,
-                  options_for_select([['Self', nil]] + @sub_agents.map { |sa| ["#{sa.first_name} #{sa.last_name}", sa.id] }, @customer.sub_agent_id),
+                  options_for_select(affiliate_options, @customer.sub_agent_id),
                   { prompt: 'Select Affiliate' },
-                  { class: "form-control #{'is-invalid' if @customer.errors[:sub_agent_id].any?}", required: true } %>
+                  { class: "form-control #{'is-invalid' if @customer.errors[:sub_agent_id].any?}", required: true,
+                    id: "customer_sub_agent_id", data: { placeholder: "Type name, mobile, email or code..." } } %>
               <% if @customer.errors[:sub_agent_id].any? %>
                 <div class="invalid-feedback"><%= @customer.errors[:sub_agent_id].first %></div>
               <% end %>
@@ -882,6 +897,118 @@
   transition: background 0.2s ease;
 }
 </style>
+
+<!-- Searchable Affiliate dropdown (Select2) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<style>
+  .select2-container--bootstrap-5 .select2-selection--single { min-height: 38px; }
+  .select2-results__options { max-height: 360px !important; }
+  .aff-opt { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
+  .aff-opt-avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(45deg, #28a745, #20c997); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px;
+  }
+  .aff-opt-name { font-weight: 600; }
+  .aff-opt-meta { font-size: 11px; opacity: .75; }
+  .aff-opt mark { padding: 0; background: #fff3cd; color: inherit; }
+  .select2-results__option--highlighted .aff-opt mark { background: rgba(255,255,255,.35); }
+  .aff-count { font-size: 11px; }
+  /* Show the red border on the Select2 box when the hidden select is invalid */
+  .was-validated select:invalid + .select2-container .select2-selection,
+  select.is-invalid + .select2-container .select2-selection { border-color: #dc3545 !important; }
+  .was-validated select:invalid ~ .invalid-feedback { display: block; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (!window.jQuery || !jQuery.fn.select2) return; // CDN failed: plain dropdown still works
+  var $sel = jQuery('#customer_sub_agent_id');
+  if (!$sel.length) return;
+
+  function norm(s) { return (s || '').toString().toLowerCase(); }
+  function digits(s) { return (s || '').toString().replace(/\D/g, ''); }
+  function esc(s) { return jQuery('<div>').text(s || '').html(); }
+  function highlight(text, term) {
+    var safe = esc(text);
+    if (!term) return safe;
+    var i = norm(text).indexOf(norm(term));
+    if (i < 0) return safe;
+    return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + term.length)) + '</mark>' + esc(text.slice(i + term.length));
+  }
+  var currentTerm = '';
+
+  // Match on name, mobile (ignores spaces/+91), email, referral code or ID.
+  // Several words must all match, in any order: "ravi 98" finds Ravi with a 98... number.
+  function matcher(params, data) {
+    var term = jQuery.trim(params.term || '');
+    currentTerm = term;
+    if (term === '') return data;
+    if (!data.element || data.element.value === '') {
+      return norm(data.text).indexOf(norm(term)) > -1 ? data : null;
+    }
+    var el = data.element;
+    var hay = [data.text, el.dataset.email, el.dataset.code, 'id ' + el.value, el.value].map(norm).join(' ');
+    var phone = digits(el.dataset.mobile);
+    var ok = term.split(/\s+/).every(function(word) {
+      var w = norm(word), d = digits(word);
+      return hay.indexOf(w) > -1 || (d.length >= 3 && phone.indexOf(d) > -1);
+    });
+    return ok ? data : null;
+  }
+
+  function templateResult(data) {
+    if (!data.id || !data.element || data.element.value === '') return data.text;
+    var el = data.element;
+    var initials = (data.text || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function(p) { return p[0]; }).join('').toUpperCase();
+    var meta = [];
+    if (el.dataset.mobile) meta.push('📱 ' + highlight(el.dataset.mobile, currentTerm));
+    if (el.dataset.code) meta.push('Code ' + highlight(el.dataset.code, currentTerm));
+    meta.push('ID ' + esc(el.value));
+    return jQuery(
+      '<div class="aff-opt"><div class="aff-opt-avatar">' + esc(initials) + '</div><div>' +
+      '<div class="aff-opt-name">' + highlight(data.text, currentTerm) + '</div>' +
+      '<div class="aff-opt-meta">' + meta.join(' &middot; ') + (el.dataset.email ? '<br>' + highlight(el.dataset.email, currentTerm) : '') + '</div>' +
+      '</div></div>'
+    );
+  }
+
+  function templateSelection(data) {
+    if (!data.element || data.element.value === '') return data.text;
+    var m = data.element.dataset.mobile;
+    return m ? data.text + ' — ' + m : data.text;
+  }
+
+  $sel.select2({
+    theme: 'bootstrap-5',
+    width: '100%',
+    placeholder: $sel.data('placeholder') || 'Select Affiliate',
+    allowClear: true,
+    matcher: matcher,
+    templateResult: templateResult,
+    templateSelection: templateSelection,
+    language: { noResults: function() { return 'No affiliate matches that name, mobile, email or code'; } }
+  });
+
+  // Focus the search box as soon as the dropdown opens
+  $sel.on('select2:open', function() {
+    setTimeout(function() {
+      var f = document.querySelector('.select2-container--open .select2-search__field');
+      if (f) f.focus();
+    }, 0);
+  });
+
+  // Small helper line: total affiliates available
+  var total = $sel.find('option').filter(function() { return this.value !== ''; }).length;
+  var help = $sel.closest('.col-md-6').find('small.form-text');
+  if (help.length) help.append(' <span class="aff-count">(' + total + ' affiliates · search by name, mobile, email or code)</span>');
+
+  // Keep Bootstrap validation styling in sync after a choice is made
+  $sel.on('change', function() { this.classList.remove('is-invalid'); });
+});
+</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

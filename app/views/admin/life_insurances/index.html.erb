@@ -815,7 +815,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (panel && panel.style.display !== 'none') initSelect2();
 
   if (panel) {
-    var advFields = panel.querySelectorAll('select, input[type=date]');
+    var advFields = panel.querySelectorAll('select, input[type=date], input[data-ddmm-date]');
     advFields.forEach(function(el) {
       el.addEventListener('change', function() {
         var anyFilled = Array.from(advFields).some(function(f) { return f.value !== ''; });
