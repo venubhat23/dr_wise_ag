@@ -1,4 +1,12 @@
 module PermissionsHelper
+  # Views ask for the plural key, but the User Roles screen saves the singular one.
+  MODULE_KEY_ALIASES = {
+    'life_insurances' => 'life_insurance',
+    'health_insurances' => 'health_insurance',
+    'motor_insurances' => 'motor_insurance',
+    'other_insurances' => 'other_insurance'
+  }.freeze
+
   def can_view?(module_key)
     # Super admin always has full access
     return true if is_super_admin?
@@ -41,6 +49,8 @@ module PermissionsHelper
   def check_permission(module_key, action)
     return false unless current_user.sidebar_permissions.present?
 
+    module_key = MODULE_KEY_ALIASES.fetch(module_key.to_s, module_key.to_s)
+
     begin
       permissions = JSON.parse(current_user.sidebar_permissions)
 
@@ -74,6 +84,8 @@ module PermissionsHelper
   # Get all permissions for a module
   def get_module_permissions(module_key)
     return { view: true, create: true, edit: true, delete: true } if current_user.user_type == 'admin' && current_user.role_name.blank?
+
+    module_key = MODULE_KEY_ALIASES.fetch(module_key.to_s, module_key.to_s)
 
     begin
       return { view: false, create: false, edit: false, delete: false } unless current_user.sidebar_permissions.present?

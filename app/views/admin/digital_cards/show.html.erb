@@ -1,0 +1,71 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <%= link_to admin_digital_cards_path, class: "text-decoration-none small" do %><i class="bi bi-arrow-left"></i> Digital Cards<% end %>
+    <h2 class="mb-0 fw-bold"><%= @affiliate.display_name %></h2>
+  </div>
+  <% if @card.available? %><span class="badge bg-success">Live</span>
+  <% else %><span class="badge bg-secondary"><%= @card.unavailable_reason %></span><% end %>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5"><%= render 'digital_cards/card', affiliate: @affiliate, card_url: @card_url %></div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <h5>Share</h5>
+        <div class="input-group mb-3">
+          <input type="text" class="form-control" id="card_link" value="<%= @card_url %>" readonly aria-label="Card link">
+          <button type="button" class="btn btn-outline-primary" id="copy_card_link">Copy link</button>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <% mobile = @affiliate.formatted_mobile %>
+          <% unless mobile == 'N/A' %>
+            <%= link_to "Send to affiliate on WhatsApp", whatsapp_link("Hello #{@affiliate.first_name}, here is your digital card. Share it with your clients: #{@card_url}", mobile), class: "btn btn-success", target: "_blank", rel: "noopener" %>
+          <% end %>
+          <%= link_to "Open / print card", @card_url, class: "btn btn-outline-primary", target: "_blank", rel: "noopener" %>
+          <%= link_to "Download QR", qr_admin_digital_card_path(@card), class: "btn btn-outline-primary", data: { turbo: false } %>
+        </div>
+      </div>
+    </div>
+
+    <% if can_edit?('digital_cards') %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h5>Manage</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <%= button_to (@card.active? ? "Disable card" : "Enable card"), toggle_admin_digital_card_path(@card), method: :patch, class: "btn btn-outline-secondary" %>
+            <%= button_to "Create new link", regenerate_admin_digital_card_path(@card), method: :post, class: "btn btn-outline-danger",
+                          form: { onsubmit: "return confirm('The current link and any printed QR code will stop working. Continue?')" } %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5>Enquiries</h5>
+        <p class="text-muted"><%= pluralize(@card.views_count, 'view') %>, <%= pluralize(@enquiry_count, 'enquiry') %></p>
+        <% @enquiries.each do |lead| %>
+          <div class="d-flex justify-content-between border-top py-2">
+            <div><%= link_to lead.display_name, admin_lead_path(lead) %> <small class="text-muted"><%= lead.product_subcategory_display %></small></div>
+            <small class="text-muted"><%= lead.created_at.strftime('%d %b %Y') %></small>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var button = document.getElementById('copy_card_link');
+    var input = document.getElementById('card_link');
+    button.addEventListener('click', function () {
+      input.select();
+      // navigator.clipboard only exists on https
+      var done = navigator.clipboard ? navigator.clipboard.writeText(input.value) : Promise.resolve(document.execCommand('copy'));
+      done.then(function () { button.textContent = 'Copied'; });
+    });
+  })();
+</script>

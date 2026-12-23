@@ -23,6 +23,11 @@ Rails.application.routes.draw do
   get 'adhika/privacy-policy', to: 'public_pages#adhika_privacy_policy'
   get 'adhika/account-deletion-policy', to: 'public_pages#adhika_account_deletion_policy'
 
+  # Public affiliate digital card
+  get  'card/:token',         to: 'digital_cards#show',    as: :digital_card
+  get  'card/:token/contact', to: 'digital_cards#contact', as: :digital_card_contact
+  post 'card/:token/enquire', to: 'digital_cards#enquire', as: :digital_card_enquire
+
   # Dashboard
   get 'dashboard', to: 'dashboard#index'
   get 'dashboard/beautiful', to: 'dashboard#beautiful'
@@ -215,6 +220,15 @@ Rails.application.routes.draw do
 
     # Referral Program (Ambassador -> Affiliate hierarchy, referral codes, signup bonuses)
     resources :referral_program, only: [:index, :show], controller: 'referral_program'
+
+    # Affiliate digital visiting cards (public page: /card/:token)
+    resources :digital_cards, only: [:index, :show] do
+      member do
+        get :qr
+        patch :toggle
+        post :regenerate
+      end
+    end
     # Incentive ranges per product (editable Minimum / Upto / Remarks)
     resources :incentive_calculator, only: [:index], controller: 'incentive_calculator' do
       collection do

@@ -1,0 +1,39 @@
+<%# Visual card. Locals: affiliate, card_url. Used on the public page and the admin preview. %>
+<% photo = affiliate.profile_image_url if affiliate.has_profile_image? %>
+<% mobile = affiliate.formatted_mobile %>
+<style>
+  .dvc { max-width: 420px; margin: 0 auto; border-radius: 20px; overflow: hidden; background: #fff; color: #1e293b; box-shadow: 0 14px 40px rgba(15, 23, 42, .16); font-family: Inter, system-ui, sans-serif; }
+  .dvc-top { background: #1e3a8a; color: #fff; padding: 24px 20px 58px; text-align: center; font-weight: 600; }
+  .dvc-body { padding: 0 24px 24px; text-align: center; }
+  .dvc-photo { width: 96px; height: 96px; margin: -48px auto 12px; border-radius: 50%; border: 4px solid #fff; background: #dbeafe; color: #1e3a8a; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; object-fit: cover; }
+  .dvc-name { font-size: 22px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .dvc-sub { color: #64748b; font-size: 14px; }
+  .dvc-code { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 8px; background: #eff6ff; color: #1e3a8a; font-weight: 700; font-size: 13px; }
+  .dvc-rows { margin: 18px 0; text-align: left; font-size: 14px; }
+  .dvc-rows div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+  .dvc-rows span:first-child { color: #64748b; flex-shrink: 0; }
+  .dvc-rows span:last-child { overflow-wrap: anywhere; text-align: right; }
+  .dvc-qr svg { width: 150px; height: 150px; }
+</style>
+<div class="dvc">
+  <div class="dvc-top"><%= SystemSetting.company_info[:name] %></div>
+  <div class="dvc-body">
+    <% if photo %>
+      <img class="dvc-photo" src="<%= photo %>" alt="<%= affiliate.display_name %>">
+    <% else %>
+      <div class="dvc-photo"><%= [affiliate.first_name, affiliate.last_name].filter_map { |n| n.to_s[0] }.join.upcase %></div>
+    <% end %>
+    <div class="dvc-name"><%= affiliate.full_name.squish %></div>
+    <div class="dvc-sub"><%= affiliate.company_name.presence || 'Insurance Advisor' %></div>
+    <% if affiliate.referral_code.present? %><div class="dvc-code"><%= affiliate.referral_code %></div><% end %>
+    <div class="dvc-rows">
+      <% unless mobile == 'N/A' %><div><span>Mobile</span><span>+91 <%= mobile %></span></div><% end %>
+      <div><span>Email</span><span><%= affiliate.email %></span></div>
+      <% if affiliate.city.present? %><div><span>City</span><span><%= affiliate.city %></span></div><% end %>
+      <div><span>Member since</span><span><%= affiliate.effective_member_since&.strftime('%b %Y') %></span></div>
+      <% if affiliate.subscription_tracked? %><div><span>Valid till</span><span><%= affiliate.subscription_expires_at.strftime('%d %b %Y') %></span></div><% end %>
+    </div>
+    <div class="dvc-qr"><%= digital_card_qr_svg(card_url) %></div>
+    <div class="dvc-sub">Scan to open this card</div>
+  </div>
+</div>

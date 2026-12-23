@@ -1,0 +1,53 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="mb-1 fw-bold">Digital Cards</h2>
+    <p class="text-muted mb-0">Shareable visiting card for every active affiliate.</p>
+  </div>
+  <div class="d-flex gap-4 text-end">
+    <% { 'Cards' => @total_cards, 'Disabled' => @disabled_cards, 'Total views' => @total_views }.each do |label, value| %>
+      <div><div class="h4 mb-0 fw-bold"><%= number_with_delimiter(value) %></div><small class="text-muted"><%= label %></small></div>
+    <% end %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-transparent border-0">
+    <%= form_with url: admin_digital_cards_path, method: :get, local: true, class: "d-flex flex-wrap gap-2" do |f| %>
+      <%= f.text_field :search, value: params[:search], placeholder: "Name, mobile or email (min 3 letters)", "aria-label": "Search affiliates", class: "form-control form-control-sm", style: "max-width: 280px;" %>
+      <%= f.select :status, options_for_select([['All cards', ''], ['Enabled', 'enabled'], ['Disabled', 'disabled']], params[:status]), {}, "aria-label": "Card status", class: "form-select form-select-sm", style: "max-width: 150px;" %>
+      <%= f.submit "Search", name: nil, class: "btn btn-sm btn-primary" %>
+      <% if params[:search].present? || params[:status].present? %><%= link_to "Clear", admin_digital_cards_path, class: "btn btn-sm btn-outline-secondary" %><% end %>
+    <% end %>
+  </div>
+  <div class="card-body p-0">
+    <% if @affiliates.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light">
+            <tr><th>Affiliate</th><th>Code</th><th>Mobile</th><th>Status</th><th class="text-center">Views</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% @affiliates.each do |affiliate| %>
+              <% card = @cards[affiliate.id] %>
+              <% next unless card %>
+              <tr>
+                <td><div class="fw-semibold"><%= affiliate.display_name %></div><small class="text-muted"><%= affiliate.email %></small></td>
+                <td><%= affiliate.referral_code || '—' %></td>
+                <td><%= affiliate.formatted_mobile %></td>
+                <td>
+                  <% if card.available? %><span class="badge bg-success">Live</span>
+                  <% else %><span class="badge bg-secondary"><%= card.unavailable_reason %></span><% end %>
+                </td>
+                <td class="text-center"><%= number_with_delimiter(card.views_count) %></td>
+                <td class="text-end"><%= link_to "View card", admin_digital_card_path(card), class: "btn btn-sm btn-outline-primary" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer bg-transparent border-0"><%= render 'shared/pagination', records: @affiliates %></div>
+    <% else %>
+      <div class="text-center py-5 text-muted">No cards found.</div>
+    <% end %>
+  </div>
+</div>

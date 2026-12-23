@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= @affiliate.display_name %> | Digital Card</title>
+  <meta property="og:title" content="<%= @affiliate.display_name %>">
+  <meta property="og:description" content="<%= @affiliate.company_name.presence || 'Insurance Advisor' %>. Tap to call, WhatsApp or send an enquiry.">
+  <link rel="icon" href="/icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 48px; background: #f1f5f9; color: #1e293b; font-family: Inter, system-ui, sans-serif; }
+    .wrap { max-width: 420px; margin: 0 auto; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+    .btn { display: block; width: 100%; padding: 13px 10px; border: 1px solid #1e3a8a; border-radius: 12px; background: #fff; color: #1e3a8a; font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+    .btn-main { background: #1e3a8a; color: #fff; }
+    .panel { background: #fff; border-radius: 16px; padding: 20px; }
+    .panel h1 { margin: 0 0 14px; font-size: 18px; }
+    label { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+    input, select, textarea { display: block; width: 100%; margin-top: 5px; padding: 11px; border: 1px solid #94a3b8; border-radius: 10px; font: inherit; font-weight: 400; background: #fff; color: inherit; }
+    .msg { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; font-size: 14px; }
+    .ok { background: #dcfce7; color: #14532d; }
+    .bad { background: #fee2e2; color: #7f1d1d; }
+    .hp { position: absolute; left: -9999px; }
+    @media print { .actions, .panel, .msg { display: none; } body { background: #fff; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <% mobile = @affiliate.formatted_mobile %>
+  <div class="wrap">
+    <% if notice %><p class="msg ok" role="status"><%= notice %></p><% end %>
+    <% if alert %><p class="msg bad" role="alert"><%= alert %></p><% end %>
+
+    <%= render 'digital_cards/card', affiliate: @affiliate, card_url: @card_url %>
+
+    <div class="actions">
+      <% unless mobile == 'N/A' %>
+        <a class="btn btn-main" href="tel:+91<%= mobile %>">Call</a>
+        <%= link_to 'WhatsApp', whatsapp_link("Hello #{@affiliate.first_name}, I saw your digital card.", mobile), class: 'btn btn-main', target: '_blank', rel: 'noopener' %>
+      <% end %>
+      <%= link_to 'Save contact', digital_card_contact_path(@card.token), class: 'btn' %>
+      <button type="button" class="btn" id="share" data-url="<%= @card_url %>">Share card</button>
+    </div>
+
+    <div class="panel" id="enquire">
+      <h1>Send an enquiry</h1>
+      <% if @errors.present? %><div class="msg bad" role="alert"><% @errors.each do |e| %><div><%= e %></div><% end %></div><% end %>
+      <%= form_with url: digital_card_enquire_path(@card.token), method: :post do %>
+        <label>First name <input name="first_name" maxlength="50" required autocomplete="given-name" value="<%= @enquiry&.dig(:first_name) %>"></label>
+        <label>Last name <input name="last_name" maxlength="50" required autocomplete="family-name" value="<%= @enquiry&.dig(:last_name) %>"></label>
+        <label>Mobile number <input name="contact_number" type="tel" inputmode="numeric" maxlength="14" required autocomplete="tel" value="<%= @enquiry&.dig(:contact_number) %>"></label>
+        <label>Interested in
+          <select name="product" required>
+            <%= options_for_select([['Select a product', '']] + DigitalCard::ENQUIRY_PRODUCTS.map { |key, (label, *)| [label, key] }, @enquiry&.dig(:product)) %>
+          </select>
+        </label>
+        <label>Message (optional) <textarea name="message" rows="3" maxlength="500"><%= @enquiry&.dig(:message) %></textarea></label>
+        <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+        <button class="btn btn-main" type="submit">Send enquiry</button>
+      <% end %>
+    </div>
+  </div>
+  <script>
+    document.getElementById('share').addEventListener('click', function () {
+      var url = this.dataset.url;
+      if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); }
+      else { window.open('https://wa.me/?text=' + encodeURIComponent(url), '_blank', 'noopener'); }
+    });
+    <% if @errors.present? %>document.getElementById('enquire').scrollIntoView();<% end %>
+  </script>
+</body>
+</html>

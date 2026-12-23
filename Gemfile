@@ -120,3 +120,7 @@ group :development do
 end
 
 gem "anthropic", "~> 1.76"
+
+
+# QR codes on affiliate digital cards
+gem "rqrcode", "~> 3.2"

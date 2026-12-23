@@ -8,6 +8,13 @@
     "preDeployCommand": "bundle exec rails db:migrate",
     "startCommand": "bundle exec rails server -e production",
     "restartPolicyType": "ON_FAILURE",
-    "restartPolicyMaxRetries": 3
+    "restartPolicyMaxRetries": 3,
+    "sleepApplication": true,
+    "limitOverride": {
+      "containers": {
+        "cpu": 0.5,
+        "memoryBytes": 1073741824
+      }
+    }
   }
 }

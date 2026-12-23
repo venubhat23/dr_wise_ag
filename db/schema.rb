@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_13_100000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -449,6 +449,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_13_100000) do
     t.index ["status", "created_at"], name: "index_customers_on_status_and_created_at"
     t.index ["status"], name: "index_customers_on_status"
     t.index ["sub_agent_id"], name: "index_customers_on_sub_agent_id"
+  end
+
+  create_table "digital_cards", force: :cascade do |t|
+    t.bigint "sub_agent_id", null: false
+    t.string "token", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "views_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["sub_agent_id"], name: "index_digital_cards_on_sub_agent_id", unique: true
+    t.index ["token"], name: "index_digital_cards_on_token", unique: true
   end
 
   create_table "distributor_assignments", force: :cascade do |t|
@@ -2260,6 +2271,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_13_100000) do
   add_foreign_key "corporate_members", "customers"
   add_foreign_key "customer_documents", "customers"
   add_foreign_key "customers", "sub_agents"
+  add_foreign_key "digital_cards", "sub_agents", on_delete: :cascade
   add_foreign_key "distributor_assignments", "distributors"
   add_foreign_key "distributor_assignments", "sub_agents"
   add_foreign_key "distributor_documents", "distributors"

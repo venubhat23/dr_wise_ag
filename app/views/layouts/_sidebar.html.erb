@@ -1213,7 +1213,7 @@ body.sidebar-collapsed .main-content {
   <!-- Navigation Menu -->
   <nav class="sidebar-nav">
     <!-- Main Menu Section -->
-    <% if show_sidebar_section?(['dashboard', 'analytics', 'customers', 'sub_agents', 'distributors', 'leads', 'appointments', 'incentive_calculator']) %>
+    <% if show_sidebar_section?(['dashboard', 'analytics', 'customers', 'sub_agents', 'distributors', 'leads', 'appointments', 'incentive_calculator', 'digital_cards']) %>
     <div class="nav-section">
       <div class="nav-section-title">Main Menu</div>
       <ul class="nav-menu">
@@ -1393,6 +1393,21 @@ body.sidebar-collapsed .main-content {
                 </div>
               </div>
               <span class="nav-text">Referral Program</span>
+              <div class="nav-indicator"></div>
+            <% end %>
+          </li>
+        <% end %>
+
+        <!-- Digital Cards (affiliate visiting cards) -->
+        <% if show_sidebar_item?('digital_cards') %>
+          <li class="nav-item">
+            <%= link_to admin_digital_cards_path, class: "nav-link-modern #{'active' if request.path.include?('/admin/digital_cards')}", data: { tooltip: "Digital Cards" } do %>
+              <div class="nav-icon-modern">
+                <div class="icon-bg gradient-violet">
+                  <i class="bi bi-person-vcard-fill"></i>
+                </div>
+              </div>
+              <span class="nav-text">Digital Cards</span>
               <div class="nav-indicator"></div>
             <% end %>
           </li>
