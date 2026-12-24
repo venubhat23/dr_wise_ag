@@ -4,28 +4,31 @@ module ApplicationHelper
   # Sidebar KYC badge counts (self-registered accounts awaiting admin review).
   # Cached briefly so they don't add a query to every page load.
   def pending_affiliate_kyc_count
-    Rails.cache.fetch('sidebar/affiliate_kyc_pending_count', expires_in: 1.minute) do
-      SubAgent.kyc_submitted.count
-    end
-  rescue StandardError
-    0
+    sidebar_pending_counts[:affiliate_kyc]
   end
 
   def pending_ambassador_kyc_count
-    Rails.cache.fetch('sidebar/ambassador_kyc_pending_count', expires_in: 1.minute) do
-      # Registered-but-not-submitted + submitted-awaiting-review: both need an admin.
-      Distributor.self_registered.where(kyc_status: [:pending, :submitted]).count
-    end
-  rescue StandardError
-    0
+    sidebar_pending_counts[:ambassador_kyc]
   end
 
   def pending_withdrawal_requests_count
-    Rails.cache.fetch('sidebar/withdrawal_requests_pending_count', expires_in: 1.minute) do
-      WithdrawalRequest.pending.count
+    sidebar_pending_counts[:withdrawals]
+  end
+
+  # All sidebar badges in one round trip; this runs on every admin page.
+  def sidebar_pending_counts
+    @sidebar_pending_counts ||= HotCache.fetch('sidebar/pending_counts', expires_in: 1.minute) do
+      scopes = {
+        affiliate_kyc: SubAgent.kyc_submitted,
+        # Registered-but-not-submitted + submitted-awaiting-review: both need an admin.
+        ambassador_kyc: Distributor.self_registered.where(kyc_status: [:pending, :submitted]),
+        withdrawals: WithdrawalRequest.pending
+      }
+      selects = scopes.values.map { |scope| "(#{scope.reselect('COUNT(*)').to_sql})" }
+      scopes.keys.zip(ActiveRecord::Base.connection.select_rows("SELECT #{selects.join(', ')}").first.map(&:to_i)).to_h
     end
   rescue StandardError
-    0
+    { affiliate_kyc: 0, ambassador_kyc: 0, withdrawals: 0 }
   end
 
   # Customer avatar helpers

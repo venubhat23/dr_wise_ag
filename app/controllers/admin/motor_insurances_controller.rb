@@ -1,5 +1,6 @@
 class Admin::MotorInsurancesController < Admin::ApplicationController
   include ConfigurablePagination
+  include PolicyCustomerSearch
 
   # Ensure CSRF protection
   protect_from_forgery with: :exception, except: [:create_renewal]
@@ -12,10 +13,11 @@ class Admin::MotorInsurancesController < Admin::ApplicationController
 
   def index
     @current_tab = params[:tab] || 'drwise'
+    return render_policy_customer_lookup(apply_motor_filters(MotorInsurance.all, @current_tab)) if params[:lookup].present?
 
     # Whole-table stats (not scoped to search/filters) — cached briefly to avoid
     # two extra DB round trips on every single page load.
-    stats = Rails.cache.fetch("motor_insurance_tab_statistics/#{@current_tab}", expires_in: 2.minutes) do
+    stats = HotCache.fetch("motor_insurance_tab_statistics/#{@current_tab}", expires_in: 2.minutes) do
       # Single query replaces 7+ separate count/sum queries
       row = ActiveRecord::Base.connection.execute(<<~SQL).first
         SELECT
@@ -65,14 +67,14 @@ class Admin::MotorInsurancesController < Admin::ApplicationController
 
     # Filter dropdowns — 1 pluck replaces 3 distinct queries.
     # Cached briefly since this scans the whole table and the option lists barely change.
-    motor_dropdown_data   = Rails.cache.fetch('motor_insurance_filter_dropdown_data', expires_in: 10.minutes) do
+    motor_dropdown_data   = HotCache.fetch('motor_insurance_filter_dropdown_data', expires_in: 10.minutes) do
       MotorInsurance.pluck(:insurance_company_name, :policy_type, :payment_mode, :sub_agent_id)
     end
     @filter_companies     = motor_dropdown_data.map { |r| r[0] }.compact.uniq.reject(&:blank?).sort
     @filter_policy_types  = motor_dropdown_data.map { |r| r[1] }.compact.uniq.reject(&:blank?).sort
     @filter_payment_modes = motor_dropdown_data.map { |r| r[2] }.compact.uniq.reject(&:blank?).sort
     motor_sub_agent_ids   = motor_dropdown_data.map { |r| r[3] }.compact.uniq
-    @filter_sub_agents    = Rails.cache.fetch("motor_insurance_filter_sub_agents/#{motor_sub_agent_ids.sort.join(',')}", expires_in: 10.minutes) do
+    @filter_sub_agents    = HotCache.fetch("motor_insurance_filter_sub_agents/#{motor_sub_agent_ids.sort.join(',')}", expires_in: 10.minutes) do
       SubAgent.where(id: motor_sub_agent_ids).order(:first_name, :last_name).to_a
     end
 
@@ -943,7 +945,7 @@ class Admin::MotorInsurancesController < Admin::ApplicationController
   end
 
   def apply_motor_filters(scope, tab)
-    scope = scope.search_motor_policies(params[:search]) if params[:search].present?
+    scope = apply_policy_search(scope) { |s| s.search_motor_policies(params[:search]) }
 
     class_of_vehicle_filter = params[:class_of_vehicle].presence || params[:vehicle_type].presence
     scope = scope.where(class_of_vehicle: class_of_vehicle_filter) if class_of_vehicle_filter.present?

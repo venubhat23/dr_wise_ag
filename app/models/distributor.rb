@@ -342,7 +342,8 @@ class Distributor < ApplicationRecord
   end
 
   def bust_sidebar_kyc_count_cache
-    Rails.cache.delete_multi(['sidebar/ambassador_kyc_pending_count', 'kyc_queue/ambassador_options'])
+    HotCache.delete('sidebar/pending_counts')
+    Rails.cache.delete('kyc_queue/ambassador_options')
   rescue StandardError
     nil
   end

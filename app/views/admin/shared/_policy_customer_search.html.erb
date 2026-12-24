@@ -1,0 +1,56 @@
+<%# Client search box for the insurance list pages: a Select2 dropdown that lists the
+    clients with a policy in the current tab (loads more on scroll, filters as you type).
+    Any other typed text can be submitted as a free search.
+    Must be rendered inside the filter form. Backed by PolicyCustomerSearch.
+    locals: path, tab, policies (current page of results), placeholder %>
+<%= render 'admin/shared/select2_assets' %>
+<%
+  search_value = params[:search].to_s
+  search_label = search_value
+  if searched_customer_id
+    # Every listed policy belongs to the picked client, so only query when the list is empty.
+    picked = policies.first&.customer || Customer.find_by(id: searched_customer_id)
+    search_label = picked ? [picked.display_name, picked.mobile].compact_blank.join(' · ') : "Client ##{searched_customer_id}"
+  end
+%>
+<select name="search" id="policy_customer_search" class="form-select" aria-label="Search client"
+        data-lookup-url="<%= path %>" data-tab="<%= tab %>" data-placeholder="<%= placeholder %>">
+  <option value=""></option>
+  <% if search_value.present? %>
+    <option value="<%= search_value %>" selected><%= search_label %></option>
+  <% end %>
+</select>
+<script>
+(function () {
+  var $sel = jQuery('#policy_customer_search');
+  $sel.select2({
+    theme: 'bootstrap-5',
+    width: '100%',
+    placeholder: $sel.data('placeholder'),
+    allowClear: true,
+    tags: true, // typed text such as a policy number can still be searched
+    createTag: function (params) {
+      var term = jQuery.trim(params.term);
+      return term ? { id: term, text: 'Search for “' + term + '”' } : null;
+    },
+    ajax: {
+      url: $sel.data('lookup-url'),
+      dataType: 'json',
+      delay: 250,
+      cache: true,
+      data: function (params) {
+        return { lookup: 1, tab: $sel.data('tab'), term: params.term || '', page: params.page || 1 };
+      }
+    }
+  });
+  // jQuery 3.6 leaves the dropdown's text field unfocused when it opens.
+  $sel.on('select2:open', function () {
+    setTimeout(function () {
+      var field = document.querySelector('.select2-container--open .select2-search__field');
+      if (field) field.focus();
+    }, 0);
+  });
+  // Picking a client or clearing the box applies the filter straight away.
+  $sel.on('select2:select select2:clear', function () { $sel.closest('form')[0].submit(); });
+})();
+</script>

@@ -17,6 +17,7 @@ class Admin::InvoicesController < ApplicationController
     end
 
     preload_payout_recipients(@invoices)
+    Invoice.preload_payout_records!(@invoices)
 
     # Single query with FILTER instead of 4 separate COUNT round trips.
     stats = Invoice.pick(

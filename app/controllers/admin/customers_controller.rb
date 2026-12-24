@@ -50,44 +50,7 @@ class Admin::CustomersController < Admin::ApplicationController
     # Filter by status
     @customers = apply_status_filter(@customers)
 
-    # Get total count before pagination for display purposes
-    # Use the same scope as the main query for accurate count
-    count_scope = Customer.all
-
-    # Apply same filters as main query for accurate count
-    if params[:search].present?
-      search_term = params[:search].strip
-      if search_term.length >= 2
-        count_scope = count_scope.partial_search(search_term)
-      elsif search_term.length == 1
-        count_scope = count_scope.none
-      end
-    end
-
-    # Apply lead ID search filter to count scope
-    if params[:lead_id_search].present?
-      lead_id_term = params[:lead_id_search].strip
-      if lead_id_term.length >= 4
-        count_scope = count_scope.where("lead_id ILIKE ? OR lead_id ILIKE ?", lead_id_term, "%#{lead_id_term}%")
-      elsif lead_id_term.length > 0
-        count_scope = count_scope.none
-      end
-    end
-
-    if params[:customer_type].present?
-      count_scope = count_scope.where(customer_type: params[:customer_type])
-    end
-
-    count_scope = apply_status_filter(count_scope)
-
-    @total_filtered_count = count_scope.count
-
-    # Order and paginate using configurable pagination
-    # Pass the pre-calculated count to avoid PostgreSQL issues with select() queries
-    @customers = paginate_records(@customers.includes(:affiliate, :documents).order(created_at: :desc), @total_filtered_count)
-
     # Calculate statistics
-    # Create a separate scope for statistics to avoid pg_search GROUP BY issues
     stats_scope = Customer.all
 
     # Apply filters for stats
@@ -107,36 +70,27 @@ class Admin::CustomersController < Admin::ApplicationController
 
     stats_scope = apply_status_filter(stats_scope)
 
-    # Calculate filtered stats using simple queries to avoid GROUP BY issues
-    @stats = if params[:search].present? && params[:search].strip.length >= 4
-      # When search is active, avoid GROUP BY (pg_search) issues but still
-      # gather all 4 figures in a single round trip via FILTER.
-      row = stats_scope.pick(
-        Arel.sql('COUNT(*)'),
-        Arel.sql('COUNT(*) FILTER (WHERE status = TRUE AND deactivated IS NOT TRUE)'),
-        Arel.sql("COUNT(*) FILTER (WHERE customer_type = 'individual')"),
-        Arel.sql("COUNT(*) FILTER (WHERE customer_type = 'corporate')")
-      )
-      {
-        total_customers: row[0].to_i,
-        active_customers: row[1].to_i,
-        individual_customers: row[2].to_i,
-        corporate_customers: row[3].to_i
-      }
-    else
-      # When no search, can use GROUP BY safely
-      stats_data = stats_scope.group(:customer_type, :status, :deactivated).count
-      stats_data.each_with_object(Hash.new(0)) do |(key, count), stats|
-        customer_type, status, deactivated = key
+    # All figures, plus the pagination total, in a single round trip.
+    row = stats_scope.pick(
+      Arel.sql('COUNT(*)'),
+      Arel.sql('COUNT(*) FILTER (WHERE status = TRUE AND deactivated IS NOT TRUE)'),
+      Arel.sql("COUNT(*) FILTER (WHERE customer_type = 'individual')"),
+      Arel.sql("COUNT(*) FILTER (WHERE customer_type = 'corporate')")
+    )
+    @stats = {
+      total_customers: row[0].to_i,
+      active_customers: row[1].to_i,
+      individual_customers: row[2].to_i,
+      corporate_customers: row[3].to_i
+    }
 
-        stats[:total_customers] += count
-        stats[:active_customers] += count if status == true && !deactivated
-        stats[:individual_customers] += count if customer_type == 'individual'
-        stats[:corporate_customers] += count if customer_type == 'corporate'
-      end.tap do |stats|
-        stats[:total_customers] = stats_scope.count if stats[:total_customers] == 0
-      end
-    end
+    # The stats use the same filters as the list, except that a too-short search
+    # term lists nothing while the cards still show the unfiltered figures.
+    search_too_short  = params[:search].present? && params[:search].strip.length == 1
+    lead_id_too_short = params[:lead_id_search].present? && params[:lead_id_search].strip.length.between?(1, 3)
+    @total_filtered_count = search_too_short || lead_id_too_short ? 0 : @stats[:total_customers]
+
+    @customers = paginate_records(@customers.includes(:affiliate, :documents).order(created_at: :desc), @total_filtered_count)
 
     @total_customers = @stats[:total_customers]
     @active_customers = @stats[:active_customers]
@@ -393,127 +347,25 @@ class Admin::CustomersController < Admin::ApplicationController
         }, status: 500
       end
     end
-    # Get DrWise and Non-DrWise policies separately
+    # Load each product once and split it in Ruby; asking the DB per figure took ~75 round trips.
+    @customer_products = load_customer_products(@customer)
+    flags = ->(p) { [p.is_admin_added, p.is_customer_added, p.is_agent_added] }
+    drwise = ->(p) { flags.(p) == [true, false, false] }
+    non_drwise = ->(p) { [[false, true, false], [false, false, true]].include?(flags.(p)) }
+
+    @policy_status = {}
     @drwise_policy_status = {}
     @non_drwise_policy_status = {}
-
-    # Health Insurance - DrWise vs Non-DrWise
-    health_drwise = HealthInsurance.where(customer_id: @customer.id, is_admin_added: true, is_customer_added: false, is_agent_added: false)
-    health_non_drwise = HealthInsurance.where(customer_id: @customer.id).where(
-      '(is_customer_added = ? AND is_admin_added = ? AND is_agent_added = ?) OR (is_agent_added = ? AND is_customer_added = ? AND is_admin_added = ?)',
-      true, false, false, true, false, false
-    )
-
-    @drwise_policy_status['Health Insurance'] = {
-      opted: health_drwise.exists?,
-      count: health_drwise.count,
-      icon: 'bi-heart-pulse',
-      color: 'success',
-      policies: health_drwise,
-      total_premium: health_drwise.sum(:total_premium) || 0,
-      latest_policy: health_drwise.order(:created_at).last
-    }
-
-    @non_drwise_policy_status['Health Insurance'] = {
-      opted: health_non_drwise.exists?,
-      count: health_non_drwise.count,
-      icon: 'bi-heart-pulse',
-      color: 'success',
-      policies: health_non_drwise,
-      total_premium: health_non_drwise.sum(:total_premium) || 0,
-      latest_policy: health_non_drwise.order(:created_at).last
-    }
-
-    # Life Insurance - DrWise vs Non-DrWise
-    life_drwise = LifeInsurance.where(customer_id: @customer.id, is_admin_added: true, is_customer_added: false, is_agent_added: false)
-    life_non_drwise = LifeInsurance.where(customer_id: @customer.id).where(
-      '(is_customer_added = ? AND is_admin_added = ? AND is_agent_added = ?) OR (is_agent_added = ? AND is_customer_added = ? AND is_admin_added = ?)',
-      true, false, false, true, false, false
-    )
-
-    @drwise_policy_status['Life Insurance'] = {
-      opted: life_drwise.exists?,
-      count: life_drwise.count,
-      icon: 'bi-shield-check',
-      color: 'primary',
-      policies: life_drwise,
-      total_premium: life_drwise.sum(:total_premium) || 0,
-      latest_policy: life_drwise.order(:created_at).last
-    }
-
-    @non_drwise_policy_status['Life Insurance'] = {
-      opted: life_non_drwise.exists?,
-      count: life_non_drwise.count,
-      icon: 'bi-shield-check',
-      color: 'primary',
-      policies: life_non_drwise,
-      total_premium: life_non_drwise.sum(:total_premium) || 0,
-      latest_policy: life_non_drwise.order(:created_at).last
-    }
-
-    # Motor Insurance - DrWise vs Non-DrWise (if they have the admin/customer/agent added fields)
-    if MotorInsurance.column_names.include?('is_admin_added')
-      motor_drwise = MotorInsurance.where(customer_id: @customer.id, is_admin_added: true, is_customer_added: false, is_agent_added: false)
-      motor_non_drwise = MotorInsurance.where(customer_id: @customer.id).where(
-        '(is_customer_added = ? AND is_admin_added = ? AND is_agent_added = ?) OR (is_agent_added = ? AND is_customer_added = ? AND is_admin_added = ?)',
-        true, false, false, true, false, false
-      )
-    else
-      # For backwards compatibility, treat all motor insurance as non-drwise
-      motor_drwise = MotorInsurance.none
-      motor_non_drwise = MotorInsurance.where(customer_id: @customer.id)
+    {
+      'Health Insurance' => [:health, 'bi-heart-pulse', 'success'],
+      'Life Insurance' => [:life, 'bi-shield-check', 'primary'],
+      'Motor Insurance' => [:motor, 'bi-car-front', 'warning']
+    }.each do |label, (key, icon, color)|
+      policies = @customer_products[key]
+      @policy_status[label] = policy_status_for(policies, icon, color)
+      @drwise_policy_status[label] = policy_status_for(policies.select(&drwise), icon, color)
+      @non_drwise_policy_status[label] = policy_status_for(policies.select(&non_drwise), icon, color)
     end
-
-    @drwise_policy_status['Motor Insurance'] = {
-      opted: motor_drwise.exists?,
-      count: motor_drwise.count,
-      icon: 'bi-car-front',
-      color: 'warning',
-      policies: motor_drwise,
-      total_premium: motor_drwise.sum(:total_premium) || 0,
-      latest_policy: motor_drwise.order(:created_at).last
-    }
-
-    @non_drwise_policy_status['Motor Insurance'] = {
-      opted: motor_non_drwise.exists?,
-      count: motor_non_drwise.count,
-      icon: 'bi-car-front',
-      color: 'warning',
-      policies: motor_non_drwise,
-      total_premium: motor_non_drwise.sum(:total_premium) || 0,
-      latest_policy: motor_non_drwise.order(:created_at).last
-    }
-
-    # Keep original policy status for backwards compatibility
-    @policy_status = {
-      'Health Insurance' => {
-        opted: HealthInsurance.exists?(customer_id: @customer.id),
-        count: HealthInsurance.where(customer_id: @customer.id).count,
-        icon: 'bi-heart-pulse',
-        color: 'success',
-        policies: HealthInsurance.where(customer_id: @customer.id),
-        total_premium: HealthInsurance.where(customer_id: @customer.id).sum(:total_premium) || 0,
-        latest_policy: HealthInsurance.where(customer_id: @customer.id).order(:created_at).last
-      },
-      'Life Insurance' => {
-        opted: LifeInsurance.exists?(customer_id: @customer.id),
-        count: LifeInsurance.where(customer_id: @customer.id).count,
-        icon: 'bi-shield-check',
-        color: 'primary',
-        policies: LifeInsurance.where(customer_id: @customer.id),
-        total_premium: LifeInsurance.where(customer_id: @customer.id).sum(:total_premium) || 0,
-        latest_policy: LifeInsurance.where(customer_id: @customer.id).order(:created_at).last
-      },
-      'Motor Insurance' => {
-        opted: MotorInsurance.exists?(customer_id: @customer.id),
-        count: MotorInsurance.where(customer_id: @customer.id).count,
-        icon: 'bi-car-front',
-        color: 'warning',
-        policies: MotorInsurance.where(customer_id: @customer.id),
-        total_premium: MotorInsurance.where(customer_id: @customer.id).sum(:total_premium) || 0,
-        latest_policy: MotorInsurance.where(customer_id: @customer.id).order(:created_at).last
-      }
-    }
 
     # Get comprehensive product status (handling cases where tables might not exist yet)
     @product_status = {}
@@ -535,26 +387,14 @@ class Admin::CustomersController < Admin::ApplicationController
     # Investment Products (check if tables exist)
     begin
       if @customer.respond_to?(:investments)
-        # For now, randomly assign some as DrWise for demonstration
-        # In real implementation, these would have is_admin_added flags
-        mutual_funds = @customer.investments.where(investment_type: 'Mutual Fund')
-        gold = @customer.investments.where(investment_type: 'Gold')
-        nps = @customer.investments.where(investment_type: 'NPS')
-        bonds = @customer.investments.where(investment_type: 'Bonds')
-
-        mf_drwise_count = MutualFund.drwise.where(customer_id: @customer.id).count
-        mf_non_drwise_count = MutualFund.non_drwise.where(customer_id: @customer.id).count + mutual_funds.count
-        @drwise_product_status['Mutual Fund'] = { opted: mf_drwise_count.positive?, count: mf_drwise_count }
-        @non_drwise_product_status['Mutual Fund'] = { opted: mf_non_drwise_count.positive?, count: mf_non_drwise_count }
-
-        @drwise_product_status['Gold'] = { opted: false, count: 0 }
-        @non_drwise_product_status['Gold'] = { opted: gold.exists?, count: gold.count }
-
-        @drwise_product_status['NPS'] = { opted: false, count: 0 }
-        @non_drwise_product_status['NPS'] = { opted: nps.exists?, count: nps.count }
-
-        @drwise_product_status['Bonds'] = { opted: false, count: 0 }
-        @non_drwise_product_status['Bonds'] = { opted: bonds.exists?, count: bonds.count }
+        investments = @customer_products[:investments].group_by(&:investment_type)
+        funds = @customer_products[:mutual_funds]
+        { 'Mutual Fund' => [funds.count(&drwise), funds.count(&non_drwise)], 'Gold' => [0, 0],
+          'NPS' => [0, 0], 'Bonds' => [0, 0] }.each do |type, (drwise_count, non_drwise_count)|
+          non_drwise_count += investments.fetch(type, []).size
+          @drwise_product_status[type] = { opted: drwise_count.positive?, count: drwise_count }
+          @non_drwise_product_status[type] = { opted: non_drwise_count.positive?, count: non_drwise_count }
+        end
       else
         @drwise_product_status['Mutual Fund'] = { opted: false, count: 0 }
         @non_drwise_product_status['Mutual Fund'] = { opted: false, count: 0 }
@@ -579,18 +419,12 @@ class Admin::CustomersController < Admin::ApplicationController
     # Loan Products - DrWise vs Non-DrWise
     begin
       if @customer.respond_to?(:loans)
-        personal_loans = @customer.loans.where(loan_type: 'Personal')
-        home_loans = @customer.loans.where(loan_type: 'Home')
-        business_loans = @customer.loans.where(loan_type: 'Business')
-
-        @drwise_product_status['Personal Loan'] = { opted: false, count: 0 }
-        @non_drwise_product_status['Personal Loan'] = { opted: personal_loans.exists?, count: personal_loans.count }
-
-        @drwise_product_status['Home Loan'] = { opted: false, count: 0 }
-        @non_drwise_product_status['Home Loan'] = { opted: home_loans.exists?, count: home_loans.count }
-
-        @drwise_product_status['Business Loan'] = { opted: false, count: 0 }
-        @non_drwise_product_status['Business Loan'] = { opted: business_loans.exists?, count: business_loans.count }
+        loans = @customer_products[:loans].group_by(&:loan_type)
+        %w[Personal Home Business].each do |type|
+          count = loans.fetch(type, []).size
+          @drwise_product_status["#{type} Loan"] = { opted: false, count: 0 }
+          @non_drwise_product_status["#{type} Loan"] = { opted: count.positive?, count: count }
+        end
       else
         @drwise_product_status['Personal Loan'] = { opted: false, count: 0 }
         @non_drwise_product_status['Personal Loan'] = { opted: false, count: 0 }
@@ -692,18 +526,19 @@ class Admin::CustomersController < Admin::ApplicationController
     # Other product types; each non-empty line is also shown in the card breakdown popovers
     extra_products = []
     add_extra = lambda do |label, scope, amount_column|
-      count = scope.count
-      amount = scope.sum(amount_column) || 0
+      # Loaded products are arrays; the optional ones below are still relations.
+      count = scope.size
+      amount = scope.is_a?(Array) ? scope.sum { |r| r[amount_column] || 0 } : scope.sum(amount_column)
       extra_products << { label: label, count: count, amount: amount } if count.positive?
       total_policies += count
       total_premium += amount
     end
 
-    add_extra.call('Mutual Funds', MutualFund.where(customer_id: @customer.id), :amount)
+    add_extra.call('Mutual Funds', @customer_products[:mutual_funds], :amount)
 
     begin
-      add_extra.call('Investments', @customer.investments, :investment_amount) if @customer.respond_to?(:investments)
-      add_extra.call('Loans', @customer.loans, :loan_amount) if @customer.respond_to?(:loans)
+      add_extra.call('Investments', @customer_products[:investments], :investment_amount) if @customer.respond_to?(:investments)
+      add_extra.call('Loans', @customer_products[:loans], :loan_amount) if @customer.respond_to?(:loans)
       add_extra.call('Tax Services', @customer.tax_services, :amount) if @customer.respond_to?(:tax_services)
       add_extra.call('Travel Packages', @customer.travel_packages, :package_amount) if @customer.respond_to?(:travel_packages)
     rescue
@@ -724,7 +559,7 @@ class Admin::CustomersController < Admin::ApplicationController
                      'Motor Insurance' => :admin_motor_insurance_path }
     @summary_breakdown = {
       policies: @policy_status.flat_map do |label, status|
-        status[:policies].order(:created_at).map do |policy|
+        status[:policies].map do |policy|
           { label: label, policy_number: policy.policy_number, premium: policy.total_premium || 0,
             drwise: policy.try(:is_admin_added) == true, path: send(policy_paths[label], policy) }
         end
@@ -734,7 +569,7 @@ class Admin::CustomersController < Admin::ApplicationController
     }
 
     # Product matrix: every product / sub-product the customer holds, split DrWise vs Non-DrWise
-    @product_matrix = build_product_matrix(@customer)
+    @product_matrix = build_product_matrix(@customer, @customer_products)
     all_rows = @product_matrix.flat_map { |seg| seg[:categories].flat_map { |cat| cat[:subs] } }
     @drwise_summary, @non_drwise_summary = [:drwise, :non_drwise].map do |side|
       held = all_rows.map { |row| row[side] }.select { |cell| cell[:count].positive? }
@@ -753,9 +588,10 @@ class Admin::CustomersController < Admin::ApplicationController
        (commission_payouts.policy_type = 'life' AND life_insurances.customer_id = ?) OR
        (commission_payouts.policy_type = 'motor' AND motor_insurances.customer_id = ?)",
       @customer.id, @customer.id, @customer.id
-    ).includes(:payout_audit_logs)
+    ).to_a
+    @paid_commission_payouts = @commission_payouts.select { |p| p.status == 'paid' }
 
-    @summary_breakdown[:payouts] = @commission_payouts.to_a.group_by(&:status).transform_values do |rows|
+    @summary_breakdown[:payouts] = @commission_payouts.group_by(&:status).transform_values do |rows|
       rows.map { |p| { payout_to: p.payout_to, policy_type: p.policy_type, policy_id: p.policy_id, amount: p.payout_amount || 0 } }
     end
   end
@@ -1376,7 +1212,27 @@ class Admin::CustomersController < Admin::ApplicationController
 
   # Returns [{ segment:, icon:, categories: [{ name:, subs: [{ name:, drwise: cell, non_drwise: cell }] }] }]
   # covering every catalog segment/category, with held sub-products listed per category.
-  def build_product_matrix(customer)
+  # Every product a customer holds, oldest first, one query per table.
+  def load_customer_products(customer)
+    {
+      health: HealthInsurance, life: LifeInsurance, motor: MotorInsurance, other: OtherInsurance,
+      mutual_funds: MutualFund, investments: Investment, loans: Loan, client_services: ClientService
+    }.transform_values { |model| model.where(customer_id: customer.id).order(:created_at, :id).to_a }
+  end
+
+  def policy_status_for(policies, icon, color)
+    {
+      opted: policies.any?,
+      count: policies.size,
+      icon: icon,
+      color: color,
+      policies: policies,
+      total_premium: policies.sum { |p| p.total_premium || 0 },
+      latest_policy: policies.last
+    }
+  end
+
+  def build_product_matrix(customer, products = load_customer_products(customer))
     entries = []
     add = lambda do |segment, category, sub, drwise, amount, record, view_type = nil|
       entries << { segment: segment, category: category, sub: sub.presence || 'Other', drwise: drwise,
@@ -1384,16 +1240,16 @@ class Admin::CustomersController < Admin::ApplicationController
     end
     drwise = ->(p) { p.is_admin_added && !p.is_customer_added && !p.is_agent_added }
 
-    HealthInsurance.where(customer_id: customer.id).each do |p|
+    products[:health].each do |p|
       add.call('Insurance', 'Health', HEALTH_SUB_PRODUCTS[p.insurance_type] || p.insurance_type, drwise.(p), p.total_premium, p, 'healthinsurance')
     end
-    LifeInsurance.where(customer_id: customer.id).each do |p|
+    products[:life].each do |p|
       add.call('Insurance', 'Life', p.plan_name, drwise.(p), p.total_premium, p, 'lifeinsurance')
     end
-    MotorInsurance.where(customer_id: customer.id).each do |p|
+    products[:motor].each do |p|
       add.call('Insurance', 'Motor', MOTOR_SUB_PRODUCTS[p.class_of_vehicle] || p.class_of_vehicle, drwise.(p), p.total_premium, p, 'motorinsurance')
     end
-    OtherInsurance.where(customer_id: customer.id).each do |p|
+    products[:other].each do |p|
       if p.insurance_type.to_s.start_with?('Travel')
         add.call('Insurance', 'Travel', p.plan_name, drwise.(p), p.total_premium, p)
       else
@@ -1402,18 +1258,18 @@ class Admin::CustomersController < Admin::ApplicationController
         add.call('Insurance', 'General', sub, drwise.(p), p.total_premium, p)
       end
     end
-    MutualFund.where(customer_id: customer.id).each do |mf|
+    products[:mutual_funds].each do |mf|
       add.call('Investments', 'Mutual Fund', mf.investment_type, drwise.(mf), mf.amount, mf)
     end
     # Legacy investments / loans have no admin/customer/agent flags, so they count as Non-DrWise
-    customer.investments.each do |i|
+    products[:investments].each do |i|
       category = i.investment_type == 'Bonds' ? 'Bond' : i.investment_type
       add.call('Investments', category, i.product_name.presence || i.investment_type, false, i.investment_amount, i)
     end
-    customer.loans.each do |l|
+    products[:loans].each do |l|
       add.call('Loans', "#{l.loan_type} Loan", "#{l.loan_type} Loan", false, l.loan_amount, l)
     end
-    ClientService.where(customer_id: customer.id).each do |s|
+    products[:client_services].each do |s|
       segment, category, sub = CLIENT_SERVICE_MATRIX_ROWS[s.service_type] ||
                                ['Other', s.service_category.to_s.humanize, s.service_type.to_s.humanize]
       add.call(segment, category, sub, drwise.(s), s.amount, s)

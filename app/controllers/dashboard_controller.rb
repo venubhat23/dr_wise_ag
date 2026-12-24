@@ -67,6 +67,7 @@ class DashboardController < ApplicationController
 
     # Clear all cache tiers
     Rails.cache.clear
+    HotCache.clear
     Thread.current[:dashboard_tier_cache] = nil
 
     # Refresh materialized view

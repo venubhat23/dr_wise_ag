@@ -55,8 +55,11 @@ class SystemSetting < ApplicationRecord
 
   # Get default pagination per page as integer
   def self.default_pagination_per_page
-    value = get_value('default_pagination_per_page')
-    value ? value.to_i : 10
+    # Read by every index page, so kept in process memory.
+    HotCache.fetch('system_settings/per_page', expires_in: 1.minute) do
+      value = get_value('default_pagination_per_page')
+      value ? value.to_i : 10
+    end
   end
 
   # Set default pagination per page
@@ -274,6 +277,7 @@ class SystemSetting < ApplicationRecord
   private
 
   def clear_settings_cache
+    HotCache.delete('system_settings/per_page')
     Rails.cache.delete('system_settings/all')
   end
 end

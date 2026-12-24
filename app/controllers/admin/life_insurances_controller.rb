@@ -1,10 +1,12 @@
 class Admin::LifeInsurancesController < Admin::ApplicationController
   include ConfigurablePagination
+  include PolicyCustomerSearch
   before_action :set_life_insurance, only: [:show, :edit, :update, :destroy, :commission_details, :renew, :create_renewal]
 
   # GET /admin/insurance/life
   def index
     @current_tab = params[:tab] || 'drwise'
+    return render_policy_customer_lookup(apply_life_filters(LifeInsurance.all, @current_tab)) if params[:lookup].present?
 
     # Calculate statistics for current tab (before pagination)
     calculate_tab_statistics
@@ -42,12 +44,12 @@ class Admin::LifeInsurancesController < Admin::ApplicationController
 
     # Filter dropdowns — 1 pluck instead of 2 queries + avoid loading all sub_agents.
     # Cached briefly since this scans the whole table and the option lists barely change.
-    life_dropdown_data = Rails.cache.fetch('life_insurance_filter_dropdown_data', expires_in: 10.minutes) do
+    life_dropdown_data = HotCache.fetch('life_insurance_filter_dropdown_data', expires_in: 10.minutes) do
       LifeInsurance.pluck(:insurance_company_name, :sub_agent_id)
     end
     @filter_companies     = life_dropdown_data.map { |r| r[0] }.compact.uniq.reject(&:blank?).sort
     life_sub_agent_ids    = life_dropdown_data.map { |r| r[1] }.compact.uniq
-    @filter_sub_agents    = Rails.cache.fetch("life_insurance_filter_sub_agents/#{life_sub_agent_ids.sort.join(',')}", expires_in: 10.minutes) do
+    @filter_sub_agents    = HotCache.fetch("life_insurance_filter_sub_agents/#{life_sub_agent_ids.sort.join(',')}", expires_in: 10.minutes) do
       SubAgent.where(id: life_sub_agent_ids).order(:first_name, :last_name).to_a
     end
     @filter_policy_types  = LifeInsurance::POLICY_TYPES
@@ -730,7 +732,7 @@ class Admin::LifeInsurancesController < Admin::ApplicationController
         true, false, false, true, false, false
       )
     end
-    scope = scope.search_life_policies(params[:search])   if params[:search].present?
+    scope = apply_policy_search(scope) { |s| s.search_life_policies(params[:search]) }
     case params[:status]
     when 'active'        then scope = scope.active
     when 'expired'       then scope = scope.expired
@@ -991,7 +993,7 @@ class Admin::LifeInsurancesController < Admin::ApplicationController
   def calculate_tab_statistics
     # These stats are unconditional (whole-table, not scoped to search/filters), so
     # they're cached briefly to avoid three DB round trips on every single page load.
-    stats = Rails.cache.fetch('life_insurance_tab_statistics', expires_in: 2.minutes) do
+    stats = HotCache.fetch('life_insurance_tab_statistics', expires_in: 2.minutes) do
       # Single query replaces 6 separate count/sum queries
       row = ActiveRecord::Base.connection.execute(<<~SQL).first
         SELECT

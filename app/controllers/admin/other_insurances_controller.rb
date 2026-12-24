@@ -1,5 +1,6 @@
 class Admin::OtherInsurancesController < Admin::ApplicationController
   include ConfigurablePagination
+  include PolicyCustomerSearch
 
   before_action :set_other_insurance, only: [:show, :edit, :update, :destroy, :renew, :create_renewal, :regenerate_payout]
   before_action :load_form_data, only: [:new, :edit, :create, :update, :renew]
@@ -7,10 +8,11 @@ class Admin::OtherInsurancesController < Admin::ApplicationController
 
   def index
     @current_tab = params[:tab] || 'drwise'
+    return render_policy_customer_lookup(apply_other_index_filters(OtherInsurance.all, @current_tab)) if params[:lookup].present?
 
     # Whole-table stats (not scoped to search/filters) — cached briefly to avoid
     # a DB round trip on every single page load.
-    stats = Rails.cache.fetch('other_insurance_tab_statistics', expires_in: 2.minutes) do
+    stats = HotCache.fetch('other_insurance_tab_statistics', expires_in: 2.minutes) do
       # Single query replaces 8 separate count/sum queries
       row = ActiveRecord::Base.connection.execute(<<~SQL).first
         SELECT
@@ -48,14 +50,14 @@ class Admin::OtherInsurancesController < Admin::ApplicationController
 
     # Combine 4 separate pluck queries into 1 by fetching all needed columns at once.
     # Cached briefly since this scans the whole table and the option lists barely change.
-    dropdown_data = Rails.cache.fetch('other_insurance_filter_dropdown_data', expires_in: 10.minutes) do
+    dropdown_data = HotCache.fetch('other_insurance_filter_dropdown_data', expires_in: 10.minutes) do
       OtherInsurance.pluck(:insurance_company_name, :insurance_type, :payment_mode, :sub_agent_id)
     end
     @filter_companies       = dropdown_data.map { |r| r[0] }.compact.uniq.reject(&:blank?).sort
     @filter_insurance_types = dropdown_data.map { |r| r[1] }.compact.uniq.reject(&:blank?).sort
     @filter_payment_modes   = dropdown_data.map { |r| r[2] }.compact.uniq.reject(&:blank?).sort
     sub_agent_ids           = dropdown_data.map { |r| r[3] }.compact.uniq
-    @filter_sub_agents      = Rails.cache.fetch("other_insurance_filter_sub_agents/#{sub_agent_ids.sort.join(',')}", expires_in: 10.minutes) do
+    @filter_sub_agents      = HotCache.fetch("other_insurance_filter_sub_agents/#{sub_agent_ids.sort.join(',')}", expires_in: 10.minutes) do
       SubAgent.where(id: sub_agent_ids).order(:first_name, :last_name).to_a
     end
 
@@ -772,9 +774,9 @@ class Admin::OtherInsurancesController < Admin::ApplicationController
   # download action below) — e.g. the status filter's 'pending' branch here
   # vs. 'expiring_soon' there. That divergence predates this change; kept as-is.
   def apply_other_index_filters(scope, tab)
-    if params[:search].present?
+    scope = apply_policy_search(scope) do |s|
       search_term = params[:search]
-      scope = scope.joins(:customer).where(
+      s.joins(:customer).where(
         "other_insurances.policy_number ILIKE ? OR other_insurances.insurance_company_name ILIKE ? OR customers.first_name ILIKE ? OR customers.last_name ILIKE ? OR customers.company_name ILIKE ?",
         "%#{search_term}%", "%#{search_term}%", "%#{search_term}%", "%#{search_term}%", "%#{search_term}%"
       )
@@ -825,9 +827,9 @@ class Admin::OtherInsurancesController < Admin::ApplicationController
         true, false, false, true, false, false
       )
     end
-    if params[:search].present?
+    scope = apply_policy_search(scope) do |s|
       search_term = params[:search]
-      scope = scope.joins(:customer).where(
+      s.joins(:customer).where(
         "other_insurances.policy_number ILIKE ? OR other_insurances.insurance_company_name ILIKE ? OR customers.first_name ILIKE ? OR customers.last_name ILIKE ? OR customers.company_name ILIKE ?",
         "%#{search_term}%", "%#{search_term}%", "%#{search_term}%", "%#{search_term}%", "%#{search_term}%"
       )

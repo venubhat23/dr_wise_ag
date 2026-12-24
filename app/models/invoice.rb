@@ -14,6 +14,41 @@ class Invoice < ApplicationRecord
   scope :overdue, -> { where('due_date < ? AND status = ?', Date.current, 'pending') }
 
   # Polymorphic association to get the payout record
+  # Fills the #payout_record memo for a page of invoices, with the same rules as
+  # the single lookup. Affiliate invoices are skipped: their amount never reads it.
+  def self.preload_payout_records!(invoices)
+    by_type = invoices.group_by(&:payout_type)
+    assign = lambda do |type, records|
+      by_type.fetch(type, []).each { |inv| inv.instance_variable_set(:@payout_record, records[inv.payout_id]) }
+    end
+
+    if by_type['commission']
+      assign.call('commission', Payout.where(id: by_type['commission'].map(&:payout_id)).index_by(&:id))
+    end
+
+    if by_type['distributor']
+      payouts = DistributorPayout.where(distributor_id: by_type['distributor'].map(&:payout_id), status: 'paid').order(:id)
+      assign.call('distributor', payouts.group_by(&:distributor_id).transform_values(&:first))
+    end
+
+    return unless by_type['ambassador']
+
+    found = {}
+    %w[health life motor other].each do |policy_type|
+      model = "#{policy_type.capitalize}Insurance".constantize
+      missing = by_type['ambassador'].map(&:payout_id).uniq - found.keys
+      next if missing.empty? || !model.column_names.include?('distributor_id')
+
+      # Joined to distributors because a deleted distributor has no payout record.
+      CommissionPayout
+        .joins("INNER JOIN #{model.table_name} pol ON pol.id = commission_payouts.policy_id INNER JOIN distributors d ON d.id = pol.distributor_id")
+        .where(policy_type: policy_type, payout_to: 'ambassador', status: 'paid').where('d.id IN (?)', missing)
+        .order(:id).select('commission_payouts.*, d.id AS invoice_distributor_id')
+        .each { |payout| found[payout.invoice_distributor_id] ||= payout }
+    end
+    assign.call('ambassador', found)
+  end
+
   def payout_record
     return @payout_record if defined?(@payout_record)
 

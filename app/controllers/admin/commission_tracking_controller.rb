@@ -751,10 +751,15 @@ class Admin::CommissionTrackingController < ApplicationController
     motor_policy_ids  = payouts_array.select { |p| p.policy_type == 'motor' }.map(&:policy_id)
     other_policy_ids  = payouts_array.select { |p| p.policy_type == 'other' }.map(&:policy_id)
 
-    life_policies   = life_policy_ids.any?   ? LifeInsurance.includes(:customer).where(id: life_policy_ids).index_by(&:id)     : {}
-    health_policies = health_policy_ids.any? ? HealthInsurance.includes(:customer).where(id: health_policy_ids).index_by(&:id) : {}
-    motor_policies  = motor_policy_ids.any?  ? MotorInsurance.includes(:customer).where(id: motor_policy_ids).index_by(&:id)   : {}
-    other_policies  = other_policy_ids.any?  ? OtherInsurance.includes(:customer).where(id: other_policy_ids).index_by(&:id)   : {}
+    life_policies   = life_policy_ids.any?   ? LifeInsurance.where(id: life_policy_ids).index_by(&:id)     : {}
+    health_policies = health_policy_ids.any? ? HealthInsurance.where(id: health_policy_ids).index_by(&:id) : {}
+    motor_policies  = motor_policy_ids.any?  ? MotorInsurance.where(id: motor_policy_ids).index_by(&:id)   : {}
+    other_policies  = other_policy_ids.any?  ? OtherInsurance.where(id: other_policy_ids).index_by(&:id)   : {}
+
+    # One query for all customers and one for all commission payouts.
+    policies = [life_policies, health_policies, motor_policies, other_policies].flat_map(&:values)
+    ActiveRecord::Associations::Preloader.new(records: policies, associations: :customer).call
+    ActiveRecord::Associations::Preloader.new(records: payouts_array, associations: :commission_payouts).call
 
     payouts_array.each do |payout|
       begin

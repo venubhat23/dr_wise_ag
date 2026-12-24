@@ -4,6 +4,8 @@ class WithdrawalRequest < ApplicationRecord
 
   enum :status, { pending: 0, approved: 1, rejected: 2 }
 
+  after_commit -> { HotCache.delete('sidebar/pending_counts') }
+
   MIN_AMOUNT = 1000
 
   # The minimum applies when a request is made; an existing request (older

@@ -1,21 +1,23 @@
 class Admin::HealthInsurancesController < Admin::ApplicationController
   include ConfigurablePagination
+  include PolicyCustomerSearch
   before_action :set_health_insurance, only: [:show, :edit, :update, :destroy, :renew, :create_renewal]
   before_action :load_form_data, only: [:new, :edit, :create, :update, :renew]
   skip_before_action :verify_authenticity_token, only: [:insurance_companies_by_agency]
 
   def index
     @current_tab = params[:tab] || 'drwise'
+    return render_policy_customer_lookup(apply_health_filters(HealthInsurance.all, @current_tab)) if params[:lookup].present?
 
     # Filter dropdowns — 1 pluck replaces 2 distinct queries; sub_agents via id lookup.
     # Cached briefly since this scans the whole table and the option lists barely change.
-    hi_dropdown_data      = Rails.cache.fetch('health_insurance_filter_dropdown_data', expires_in: 10.minutes) do
+    hi_dropdown_data      = HotCache.fetch('health_insurance_filter_dropdown_data', expires_in: 10.minutes) do
       HealthInsurance.pluck(:insurance_company_name, :payment_mode, :sub_agent_id)
     end
     @filter_companies     = hi_dropdown_data.map { |r| r[0] }.compact.uniq.reject(&:blank?).sort
     @filter_payment_modes = hi_dropdown_data.map { |r| r[1] }.compact.uniq.reject(&:blank?).sort
     hi_sub_agent_ids      = hi_dropdown_data.map { |r| r[2] }.compact.uniq
-    @filter_sub_agents    = Rails.cache.fetch("health_insurance_filter_sub_agents/#{hi_sub_agent_ids.sort.join(',')}", expires_in: 10.minutes) do
+    @filter_sub_agents    = HotCache.fetch("health_insurance_filter_sub_agents/#{hi_sub_agent_ids.sort.join(',')}", expires_in: 10.minutes) do
       SubAgent.where(id: hi_sub_agent_ids).order(:first_name, :last_name).to_a
     end
     @filter_policy_types  = ['New', 'Renewal']
@@ -660,7 +662,7 @@ class Admin::HealthInsurancesController < Admin::ApplicationController
         true, false, false, true, false, false
       )
     end
-    scope = scope.search_health_policies(params[:search]) if params[:search].present?
+    scope = apply_policy_search(scope) { |s| s.search_health_policies(params[:search]) }
     if params[:status].present?
       case params[:status]
       when 'active'        then scope = scope.where('policy_end_date IS NULL OR policy_end_date >= ?', Date.current)
@@ -728,7 +730,7 @@ class Admin::HealthInsurancesController < Admin::ApplicationController
   def calculate_tab_statistics
     # These stats are unconditional (whole-table, not scoped to search/filters), so
     # they're cached briefly to avoid two DB round trips on every single page load.
-    stats = Rails.cache.fetch('health_insurance_tab_statistics', expires_in: 2.minutes) do
+    stats = HotCache.fetch('health_insurance_tab_statistics', expires_in: 2.minutes) do
       # Single query replaces 6 separate count/sum queries
       row = ActiveRecord::Base.connection.execute(<<~SQL).first
         SELECT
